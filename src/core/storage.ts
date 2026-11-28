@@ -32,6 +32,7 @@ function mergeProfile(p: Partial<Profile>): Profile {
     contact: { ...base.contact, ...p.contact },
     authorization: { ...base.authorization, ...p.authorization },
     logistics: { ...base.logistics, ...p.logistics },
+    misc: { ...base.misc, ...p.misc },
     fallbacks: p.fallbacks ?? {},
     eeo: { ...base.eeo, ...p.eeo },
     education: p.education ?? [],

@@ -1,9 +1,22 @@
 import type { Profile, ProfileKey } from '@/core/profile';
 
-export type FieldKind = 'text' | 'textarea' | 'combobox' | 'file';
+export type FieldKind =
+  | 'text'
+  | 'textarea'
+  /** react-select style combobox (Greenhouse). */
+  | 'combobox'
+  /** Button that opens a listbox (Workday). */
+  | 'dropdown'
+  /** Search-and-pick input with chips (Workday "prompt"). */
+  | 'prompt'
+  | 'radio'
+  | 'checkbox'
+  | 'date'
+  | 'file';
 
 export interface ScannedField {
-  element: HTMLInputElement | HTMLTextAreaElement;
+  /** The field's main control, or its wrapper for radio groups and dates. */
+  element: HTMLElement;
   kind: FieldKind;
   label: string;
   /** Profile key this field maps to, or null (then saved answers are tried by label). */
@@ -32,4 +45,6 @@ export interface Adapter {
   scanFields(dom: Document): ScannedField[];
   fill(dom: Document, profile: Profile, options?: FillOptions): Promise<FillResult>;
   attachResume(dom: Document, file: File): Promise<boolean>;
+  /** For multi-step forms: the step on screen, such as "My Experience". */
+  describePage?(dom: Document): string | null;
 }

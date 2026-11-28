@@ -17,6 +17,7 @@ chrome.runtime.onMessage.addListener((msg: Message, _sender, sendResponse) => {
       type: 'DETECT_RESULT',
       adapter: adapter.name,
       fieldCount: adapter.scanFields(document).length,
+      step: adapter.describePage?.(document) ?? null,
     } satisfies Message);
     return false;
   }
@@ -40,19 +41,25 @@ async function fill(adapter: Adapter): Promise<Message> {
   const profile = await loadProfile();
   const result = await adapter.fill(document, profile);
 
-  let resumeAttached = false;
-  const res = (await chrome.runtime.sendMessage({ type: 'GET_RESUME' } satisfies Message)) as
-    Message | undefined;
-  if (res?.type === 'RESUME' && res.resume) {
-    const { name, type, base64 } = res.resume;
-    resumeAttached = await adapter.attachResume(
-      document,
-      new File([fromBase64(base64)], name, { type }),
-    );
+  // null: this page has no upload field (e.g. most Workday steps), so there's nothing to report.
+  let resumeAttached: boolean | null = null;
+  if (document.querySelector('input[type="file"]')) {
+    resumeAttached = false;
+    const res = (await chrome.runtime.sendMessage({ type: 'GET_RESUME' } satisfies Message)) as
+      Message | undefined;
+    if (res?.type === 'RESUME' && res.resume) {
+      const { name, type, base64 } = res.resume;
+      resumeAttached = await adapter.attachResume(
+        document,
+        new File([fromBase64(base64)], name, { type }),
+      );
+    }
   }
 
   for (const f of result.unfilled) {
-    const target = f.element.closest<HTMLElement>('.select__control') ?? f.element;
+    const target =
+      f.element.closest<HTMLElement>('.select__control, [data-automation-id^="formField-"]') ??
+      f.element;
     target.style.outline = '2px solid #e5484d';
     target.setAttribute(MARK, '');
   }
@@ -60,6 +67,7 @@ async function fill(adapter: Adapter): Promise<Message> {
   return {
     type: 'FILL_RESULT',
     adapter: adapter.name,
+    step: adapter.describePage?.(document) ?? null,
     filled: result.filled,
     unfilled: result.unfilled.length,
     resumeAttached,

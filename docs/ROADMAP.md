@@ -59,10 +59,13 @@ jobs right now.
 
 ### 3. More tracking systems (Dec 22 to Jan 18)
 
+- [x] Workday adapter, one step at a time (see [docs/adapters/workday.md](adapters/workday.md))
+- [x] Profile: street address, state, postal code, phone type, how did you hear, worked here before
+- [x] Built-in answer synonyms (Mobile/Cellular, United States/United States of America, degrees)
+- [x] Saved answers also match when one question contains the other
+- [ ] Workday checked on a live form, with saved pages as fixtures
 - [ ] Lever adapter + fixtures
 - [ ] Ashby adapter + fixtures
-- [ ] Workday adapter: multi-step state machine + fixtures
-- [ ] Saved-answers bank (sponsorship, start date, relocation, ...)
 
 **Gate:** 4 adapters, each with fixture tests in CI.
 

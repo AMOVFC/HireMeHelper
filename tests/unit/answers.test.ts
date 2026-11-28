@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { candidatesFor, valueFor } from '@/core/answers';
+import { candidatesFor, savedAnswerFor, valueFor } from '@/core/answers';
 import { emptyProfile } from '@/core/profile';
 import { matchLabel } from '@/matcher';
 
@@ -20,9 +20,34 @@ describe('fallback answers', () => {
   it('uses fallbacks alone when there is no main answer', () => {
     const p = emptyProfile();
     p.fallbacks['education.degree'] = ["Bachelor's Degree", 'Bachelor of Science'];
-    expect(candidatesFor('education.degree', p)).toEqual([
-      "Bachelor's Degree",
-      'Bachelor of Science',
+    const list = candidatesFor('education.degree', p);
+    expect(list.slice(0, 2)).toEqual(["Bachelor's Degree", 'Bachelor of Science']);
+    // Built-in synonyms come last, so forms that say "Bachelors" still match.
+    expect(list).toContain('Bachelors');
+  });
+});
+
+describe('saved answers', () => {
+  it('match exactly, or when one question contains the other', () => {
+    const p = emptyProfile();
+    p.savedAnswers = { 'Are you at least 18 years of age?': 'Yes', 'Start date?': 'June' };
+    expect(savedAnswerFor('ARE YOU AT LEAST 18 YEARS OF AGE', p)).toBe('Yes');
+    expect(savedAnswerFor('Are you at least 18 years of age? (required)', p)).toBe('Yes');
+    // Short questions only match exactly, so "Start date?" doesn't answer everything.
+    expect(savedAnswerFor('Start date of your most recent role?', p)).toBeNull();
+  });
+});
+
+describe('answer synonyms', () => {
+  it('adds the wordings forms use, after the user’s own answers', () => {
+    const p = emptyProfile();
+    expect(candidatesFor('contact.phoneType', p)).toEqual([
+      'Mobile',
+      'Cellular',
+      'Cell',
+      'Mobile Phone',
+      'Home Cellular',
+      'Personal Mobile',
     ]);
   });
 });

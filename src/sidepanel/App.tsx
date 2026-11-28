@@ -7,16 +7,32 @@ async function sendToActiveTab(msg: Message): Promise<Message | undefined> {
   return chrome.tabs.sendMessage<Message, Message>(tab.id, msg).catch(() => undefined);
 }
 
+const SITE_NAMES: Record<string, string> = { greenhouse: 'Greenhouse', workday: 'Workday' };
+
+interface Detected {
+  adapter: string;
+  step: string | null;
+}
+
 export function App() {
-  const [detected, setDetected] = useState<string | null>(null);
+  const [detected, setDetected] = useState<Detected | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const apply = (res: Message | undefined) => {
+    setDetected(
+      res?.type === 'DETECT_RESULT' && res.adapter
+        ? { adapter: res.adapter, step: res.step }
+        : null,
+    );
+  };
+  const recheck = () => void sendToActiveTab({ type: 'DETECT' }).then(apply);
 
   // Re-detect whenever the active tab changes or reloads (an external system, so an effect).
   useEffect(() => {
     const detect = () =>
       void sendToActiveTab({ type: 'DETECT' }).then((res) => {
-        setDetected(res?.type === 'DETECT_RESULT' ? res.adapter : null);
+        apply(res);
         setResult(null);
       });
     detect();
@@ -30,19 +46,32 @@ export function App() {
 
   async function fill() {
     setBusy(true);
+    setResult(null);
     const res = await sendToActiveTab({ type: 'FILL' });
     setBusy(false);
     if (res?.type !== 'FILL_RESULT') {
-      setResult('Something went wrong filling this page.');
+      setResult('Something went wrong filling this page. Reload the page and try again.');
       return;
     }
-    const resume = res.resumeAttached ? 'Resume attached.' : 'Resume not attached.';
+    const resume =
+      res.resumeAttached === null
+        ? ''
+        : res.resumeAttached
+          ? ' Resume attached.'
+          : ' Resume not attached.';
     const gaps =
       res.unfilled === 0
-        ? 'Every required field has an answer.'
-        : `${res.unfilled} required field${res.unfilled === 1 ? '' : 's'} need you (outlined in red).`;
-    setResult(`Filled ${res.filled} fields. ${resume} ${gaps} Review, then click Submit yourself.`);
+        ? ' Every required field has an answer.'
+        : ` ${res.unfilled} required field${res.unfilled === 1 ? '' : 's'} need you (outlined in red).`;
+    const next =
+      res.adapter === 'workday'
+        ? ' Review, click Save and Continue, then Fill again on the next step.'
+        : ' Review, then click Submit yourself.';
+    setResult(`Filled ${res.filled} fields.${resume}${gaps}${next}`);
+    recheck();
   }
+
+  const site = detected ? (SITE_NAMES[detected.adapter] ?? detected.adapter) : null;
 
   return (
     <main className="panel">
@@ -50,16 +79,34 @@ export function App() {
       {detected ? (
         <>
           <p>
-            Application form found (<strong>{detected}</strong>).
+            <strong>{site}</strong> application found
+            {detected.step ? (
+              <>
+                {' '}
+                — <strong>{detected.step}</strong>
+              </>
+            ) : null}
+            .
           </p>
+          {detected.adapter === 'workday' && (
+            <p className="hint">Workday fills one step at a time.</p>
+          )}
           <button className="primary" onClick={fill} disabled={busy}>
-            {busy ? 'Filling…' : 'Fill this application'}
+            {busy
+              ? 'Filling…'
+              : detected.adapter === 'workday'
+                ? 'Fill this step'
+                : 'Fill this application'}
           </button>
         </>
       ) : (
-        <p className="hint">
-          Open a job application on Greenhouse to get started. More sites are coming.
-        </p>
+        <>
+          <p className="hint">
+            Open a job application on Greenhouse or Workday. On Workday, start the application
+            (Apply → Apply Manually) and sign in first.
+          </p>
+          <button onClick={recheck}>Check this page again</button>
+        </>
       )}
       {result && <p className="result">{result}</p>}
       <p>

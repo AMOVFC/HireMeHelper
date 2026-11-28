@@ -7,6 +7,9 @@ export const SYNONYMS: Partial<Record<ProfileKey, string[]>> = {
   'contact.email': ['email', 'e-mail', 'email address'],
   'contact.phone': ['phone', 'mobile', 'telephone', 'phone number'],
   'contact.city': ['city', 'location', 'current location', 'location city'],
+  'contact.addressLine1': ['address line 1', 'street address', 'address 1', 'address'],
+  'contact.postalCode': ['postal code', 'zip code', 'zip', 'postcode', 'zip postal code'],
+  'contact.phoneType': ['phone device type', 'phone type', 'device type'],
   'contact.country': ['country', 'country of residence'],
   'contact.linkedin': ['linkedin', 'linkedin profile', 'linkedin url'],
   'contact.github': ['github', 'github url', 'github profile'],
@@ -18,6 +21,12 @@ export const SYNONYMS: Partial<Record<ProfileKey, string[]>> = {
 
 /** Longer questions, matched by pattern on the normalized label. Order matters. */
 export const QUESTION_PATTERNS: Array<[RegExp, ProfileKey]> = [
+  [/^(state|province|region|state province|state or province|state region)$/, 'contact.state'],
+  [/how did you (hear|learn|find)/, 'misc.howDidYouHear'],
+  [
+    /(previously|ever|formerly) (been )?(worked|employed)|former employee/,
+    'misc.previouslyWorkedHere',
+  ],
   [/sponsor/, 'authorization.needsSponsorship'],
   [/(legally )?authori[sz]ed to work/, 'authorization.authorizedToWork'],
   // Relocation, living there already, and on-site work are three different answers.

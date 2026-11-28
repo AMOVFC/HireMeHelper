@@ -18,6 +18,10 @@ export function valueFor(key: ProfileKey, profile: Profile, label = ''): string 
     value = yesNo(profile.authorization[field as keyof Profile['authorization']]);
   } else if (group === 'logistics') {
     value = yesNo(profile.logistics[field as keyof Profile['logistics']]);
+  } else if (key === 'misc.previouslyWorkedHere') {
+    value = yesNo(profile.misc.previouslyWorkedHere);
+  } else if (key === 'misc.howDidYouHear') {
+    value = profile.misc.howDidYouHear;
   } else {
     value = (profile[group as 'contact' | 'eeo'] as Record<string, string>)[field];
   }
@@ -25,26 +29,63 @@ export function valueFor(key: ProfileKey, profile: Profile, label = ''): string 
 }
 
 /**
- * Every answer to try for a field, in order: the main answer, then its fallbacks
- * (for dropdowns that don't list the main one).
+ * Other wordings forms use for common answers, tried after the user's own fallbacks.
+ * Keys are normalized answers.
+ */
+const ANSWER_SYNONYMS: Record<string, string[]> = {
+  'united states': ['United States of America', 'USA', 'US'],
+  usa: ['United States of America', 'United States'],
+  mobile: ['Cellular', 'Cell', 'Mobile Phone', 'Home Cellular', 'Personal Mobile'],
+  cell: ['Mobile', 'Cellular', 'Home Cellular'],
+  'bachelors degree': ['Bachelors', 'Bachelor', "Bachelor's", 'Bachelor of Science', 'BS'],
+  'bachelor of science': ["Bachelor's Degree", 'Bachelors', 'BS'],
+  'masters degree': ['Masters', 'Master', "Master's", 'Master of Science', 'MS'],
+  'master of science': ["Master's Degree", 'Masters', 'MS'],
+};
+
+/**
+ * Every answer to try for a field, in order: the main answer, the user's fallbacks
+ * (for dropdowns that don't list the main one), then built-in synonyms.
  */
 export function candidatesFor(key: ProfileKey, profile: Profile, label = ''): string[] {
   const main = valueFor(key, profile, label);
-  const rest = (profile.fallbacks[key] ?? []).filter((s) => s.trim() !== '');
-  return [...new Set([...(main ? [main] : []), ...rest])];
+  return withFallbacks(main, profile.fallbacks[key]);
 }
 
-/** Looks up a saved answer whose question matches this label. */
+/** The main answer, then the given fallbacks, then built-in synonyms, without duplicates. */
+export function withFallbacks(main: string | null | undefined, fallbacks: string[] = []): string[] {
+  const list = [...(main && main.trim() ? [main] : []), ...fallbacks.filter((s) => s.trim())];
+  const synonyms = list.flatMap((a) => ANSWER_SYNONYMS[normalize(a)] ?? []);
+  const seen = new Set<string>();
+  return [...list, ...synonyms].filter((a) => {
+    const n = normalize(a);
+    if (seen.has(n)) return false;
+    seen.add(n);
+    return true;
+  });
+}
+
+/**
+ * Looks up a saved answer for this question. An exact match (ignoring case and
+ * punctuation) wins; otherwise a saved question that contains the label, or is contained
+ * in it, counts, so "Are you 18 or older?" also answers "Are you 18 or older? *Required".
+ */
 export function savedAnswerFor(label: string, profile: Profile): string | null {
   const wanted = normalize(label);
-  for (const [question, answer] of Object.entries(profile.savedAnswers)) {
-    if (normalize(question) === wanted && answer.trim() !== '') return answer;
-  }
-  return null;
+  if (!wanted) return null;
+  const entries = Object.entries(profile.savedAnswers).filter(([q, a]) => q.trim() && a.trim());
+  const exact = entries.find(([q]) => normalize(q) === wanted);
+  if (exact) return exact[1];
+  const loose = entries.find(([q]) => {
+    const n = normalize(q);
+    const shorter = Math.min(n.length, wanted.length);
+    return shorter >= 15 && (wanted.includes(n) || n.includes(wanted));
+  });
+  return loose?.[1] ?? null;
 }
 
 const DECLINE_PATTERN =
-  /decline|don.?t wish|do not wish|prefer not|not to (answer|say|disclose)|not want to (answer|say)/i;
+  /decline|don.?t wish|do not wish|prefer not|not to (answer|say|disclose)|not want to (answer|say)|not declared|choose not to/i;
 
 /**
  * Picks the option that best matches the wanted answer. "Decline to self-identify" matches

@@ -27,7 +27,7 @@ export async function fillFields(
 
   for (const field of fields) {
     if (field.kind === 'file') continue;
-    const el = field.element;
+    const el = field.element as HTMLInputElement | HTMLTextAreaElement;
     if (el.value.trim() !== '' || hasSelection(el)) {
       filled++;
       continue;

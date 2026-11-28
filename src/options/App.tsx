@@ -10,7 +10,11 @@ const CONTACT_FIELDS: Array<[keyof Contact, string, string?]> = [
   ['lastName', 'Last name'],
   ['email', 'Email', 'email'],
   ['phone', 'Phone', 'tel'],
+  ['phoneType', 'Phone type (Mobile, Home…)'],
+  ['addressLine1', 'Street address'],
   ['city', 'City'],
+  ['state', 'State / province'],
+  ['postalCode', 'Postal code'],
   ['country', 'Country'],
   ['linkedin', 'LinkedIn URL', 'url'],
   ['github', 'GitHub URL', 'url'],
@@ -134,6 +138,25 @@ export function App() {
         )}
       </Section>
 
+      <Section title="Common questions">
+        <Field label="How did you hear about us?">
+          <input
+            placeholder="LinkedIn"
+            value={profile.misc.howDidYouHear}
+            onChange={(e) => update((p) => void (p.misc.howDidYouHear = e.target.value))}
+          />
+        </Field>
+        <YesNo
+          label="Previously worked at the company"
+          value={profile.misc.previouslyWorkedHere}
+          onChange={(v) => update((p) => void (p.misc.previouslyWorkedHere = v))}
+        />
+        <p className="hint">
+          Workday searches its own list for “how did you hear”, so a short word like LinkedIn works
+          best.
+        </p>
+      </Section>
+
       <Section title="Work authorization and location">
         <YesNo
           label="Authorized to work in the US"
@@ -200,12 +223,13 @@ export function App() {
       <Section title="Work experience">
         <Rows
           items={profile.work}
-          empty={{ company: '', title: '', start: '', end: '' }}
+          empty={{ company: '', title: '', start: '', end: '', summary: '' }}
           fields={[
             ['company', 'Company'],
             ['title', 'Title'],
-            ['start', 'Start'],
-            ['end', 'End'],
+            ['start', 'Start (2025-06)'],
+            ['end', 'End (blank = current)'],
+            ['summary', 'Description'],
           ]}
           onChange={(items) => update((p) => void (p.work = items))}
         />

@@ -31,6 +31,7 @@ export default defineManifest({
         'https://jobs.lever.co/*',
         'https://jobs.ashbyhq.com/*',
         'https://*.myworkdayjobs.com/*',
+        'https://*.myworkdaysite.com/*',
       ],
       js: ['src/content/index.ts'],
       run_at: 'document_idle',

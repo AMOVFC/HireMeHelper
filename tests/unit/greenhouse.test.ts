@@ -59,7 +59,7 @@ describe('greenhouse adapter on the PDT fixture', () => {
       question_69938701: ['text', 'contact.website'],
       question_69938691: ['combobox', 'authorization.authorizedToWork'],
       question_69938692: ['combobox', 'authorization.needsSponsorship'],
-      question_69938693: ['text', null],
+      question_69938693: ['text', 'misc.howDidYouHear'],
       question_69938694: ['textarea', null],
       gender: ['combobox', 'eeo.gender'],
       hispanic_ethnicity: ['combobox', 'eeo.hispanic'],

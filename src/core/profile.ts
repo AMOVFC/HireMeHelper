@@ -6,7 +6,13 @@ export interface Profile {
     lastName: string;
     email: string;
     phone: string;
+    /** Phone type as forms ask it: Mobile, Home, Work. */
+    phoneType: string;
+    addressLine1: string;
     city: string;
+    /** State, province or region. */
+    state: string;
+    postalCode: string;
     country: string;
     linkedin: string;
     github: string;
@@ -25,6 +31,13 @@ export interface Profile {
   logistics: {
     willingToRelocate: boolean | null;
     onsiteOk: boolean | null;
+  };
+  /** Questions most applications ask once. */
+  misc: {
+    /** "How did you hear about us?" */
+    howDidYouHear: string;
+    /** "Have you previously worked for <company>?" */
+    previouslyWorkedHere: boolean | null;
   };
   /**
    * Answers to try, in order, when a dropdown doesn't list the main one.
@@ -69,7 +82,11 @@ export function emptyProfile(): Profile {
       lastName: '',
       email: '',
       phone: '',
+      phoneType: 'Mobile',
+      addressLine1: '',
       city: '',
+      state: '',
+      postalCode: '',
       country: '',
       linkedin: '',
       github: '',
@@ -79,6 +96,7 @@ export function emptyProfile(): Profile {
     work: [],
     authorization: { authorizedToWork: null, needsSponsorship: null },
     logistics: { willingToRelocate: null, onsiteOk: null },
+    misc: { howDidYouHear: '', previouslyWorkedHere: null },
     fallbacks: {},
     eeo: {
       gender: DECLINE,
@@ -97,6 +115,7 @@ export type ProfileKey =
   | `authorization.${keyof Profile['authorization']}`
   | `logistics.${keyof Profile['logistics']}`
   | 'logistics.livesInJobCity'
+  | `misc.${keyof Profile['misc']}`
   | `eeo.${keyof Profile['eeo']}`
   | 'education.school'
   | 'education.degree'
