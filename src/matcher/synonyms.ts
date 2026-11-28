@@ -18,6 +18,7 @@ export const SYNONYMS: Partial<Record<ProfileKey, string[]>> = {
   'education.degree': ['degree'],
   'education.major': ['major', 'discipline', 'field of study', 'area of study'],
   'education.gpa': ['gpa', 'current gpa', 'cumulative gpa', 'grade point average'],
+  'work.currentCompany': ['current company', 'current employer', 'current organization'],
 };
 
 /** Longer questions, matched by pattern on the normalized label. Order matters. */
@@ -34,11 +35,13 @@ export const QUESTION_PATTERNS: Array<[RegExp, ProfileKey]> = [
   // Relocation, living there already, and on-site work are three different answers.
   // "Willing to relocate to work on-site" is about relocating, so it's checked first.
   [/relocat/, 'logistics.willingToRelocate'],
+  // Commuting depends on where you live, not on being willing to work on-site, so it is
+  // answered like "do you live there": Yes only when the question names your city.
   [
-    /\b(currently|already)\b.*\b(live|living|reside|residing|based|located)\b|\bdo you live in\b/,
+    /\b(currently|already)\b.*\b(live|living|reside|residing|based|located)\b|\bdo you live in\b|commut/,
     'logistics.livesInJobCity',
   ],
-  [/on.?site|in.?office|in.?person|hybrid|commut|days a week in/, 'logistics.onsiteOk'],
+  [/on.?site|in.?office|in.?person|hybrid|days a week in/, 'logistics.onsiteOk'],
   [/hispanic|latin[oax]/, 'eeo.hispanic'],
   [/\brace\b|ethnicity/, 'eeo.race'],
   [/veteran/, 'eeo.veteran'],

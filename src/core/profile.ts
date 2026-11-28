@@ -121,4 +121,6 @@ export type ProfileKey =
   | 'education.degree'
   | 'education.major'
   | 'education.gpa'
-  | 'education.gradYear';
+  | 'education.gradYear'
+  /** The company of the profile's current job (no end date, or "Present"). */
+  | 'work.currentCompany';

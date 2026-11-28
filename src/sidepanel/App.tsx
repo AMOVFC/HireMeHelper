@@ -12,6 +12,7 @@ const SITE_NAMES: Record<string, string> = {
   workday: 'Workday',
   ashby: 'Ashby',
   icims: 'iCIMS',
+  lever: 'Lever',
 };
 
 interface Detected {
@@ -105,8 +106,8 @@ export function App() {
       ) : (
         <>
           <p className="hint">
-            Open a job application on Greenhouse, Workday, Ashby or iCIMS. On Workday and iCIMS,
-            start the application and sign in first.
+            Open a job application on Greenhouse, Workday, Ashby, iCIMS or Lever. On Workday and
+            iCIMS, start the application and sign in first.
           </p>
           <button onClick={recheck}>Check this page again</button>
         </>

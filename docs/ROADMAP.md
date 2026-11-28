@@ -70,7 +70,7 @@ matter" below).
 - [x] Ashby adapter + fixtures from three live forms, checked live (see [docs/adapters/ashby.md](adapters/ashby.md))
 - [x] iCIMS adapter (see [docs/adapters/icims.md](adapters/icims.md)); email step checked live
 - [ ] iCIMS Candidate Profile and question pages checked live, with saved pages as fixtures
-- [ ] Lever adapter + fixtures
+- [x] Lever adapter + fixtures from three live forms, checked live (see [docs/adapters/lever.md](adapters/lever.md))
 
 **Gate:** Greenhouse, Workday, Ashby and iCIMS, each with fixture tests in CI. Lever follows
 if time allows.

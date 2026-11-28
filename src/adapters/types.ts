@@ -52,10 +52,13 @@ export interface Adapter {
   /** The user moves through steps themselves and clicks Fill on each one. */
   multiStep?: boolean;
   /**
-   * The resume must be uploaded before anything is typed, because uploading reloads the
-   * page and wipes typed answers (iCIMS). The first Fill uploads it; the next one fills.
+   * The resume goes in before anything is typed:
+   * - 'reload': uploading reloads the page and wipes typed answers (iCIMS). The first Fill
+   *   uploads it; the next one fills.
+   * - 'inline': the site reads the resume and pre-fills fields (Lever). Upload, wait for the
+   *   site to finish, then fill what's still empty, in the same Fill.
    */
-  resumeFirst?: boolean;
+  resumeFirst?: 'reload' | 'inline';
   /** For resumeFirst adapters: whether this page already holds a resume. */
   hasResume?(dom: Document): boolean;
 }

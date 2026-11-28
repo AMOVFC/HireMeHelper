@@ -12,6 +12,8 @@ export function valueFor(key: ProfileKey, profile: Profile, label = ''): string 
     // Otherwise leave it for the user rather than guess "No" (NYC vs New York, etc.).
     const city = normalize(profile.contact.city);
     value = city && normalize(label).includes(city) ? 'Yes' : null;
+  } else if (key === 'work.currentCompany') {
+    value = profile.work.find((w) => !w.end.trim() || /present|current|now/i.test(w.end))?.company;
   } else if (group === 'education') {
     value = profile.education[0]?.[field as 'school' | 'degree' | 'major' | 'gpa' | 'gradYear'];
   } else if (group === 'authorization') {

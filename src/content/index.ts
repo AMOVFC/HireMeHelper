@@ -56,7 +56,7 @@ async function fill(adapter: Adapter): Promise<Message> {
   const hasUpload = !!document.querySelector('input[type="file"]');
 
   // Sites where uploading the resume reloads the page: upload first, fill on the next click.
-  if (adapter.resumeFirst && hasUpload && !adapter.hasResume?.(document)) {
+  if (adapter.resumeFirst === 'reload' && hasUpload && !adapter.hasResume?.(document)) {
     if (await attachStoredResume(adapter)) {
       return {
         ...base,
@@ -69,21 +69,28 @@ async function fill(adapter: Adapter): Promise<Message> {
     }
   }
 
+  // Sites that read the resume and pre-fill from it: upload (the adapter waits for the
+  // site to finish), then fill only what's still empty.
+  let resumeAttached: boolean | null = null;
+  if (adapter.resumeFirst === 'inline' && hasUpload) {
+    resumeAttached = await attachStoredResume(adapter);
+  }
+
   const profile = await loadProfile();
   const result = await adapter.fill(document, profile);
 
   // null: this page has no upload field (e.g. most Workday steps), so there's nothing to report.
-  let resumeAttached: boolean | null = null;
-  if (hasUpload) {
-    resumeAttached = adapter.resumeFirst
-      ? (adapter.hasResume?.(document) ?? false)
-      : await attachStoredResume(adapter);
+  if (hasUpload && resumeAttached === null) {
+    resumeAttached =
+      adapter.resumeFirst === 'reload'
+        ? (adapter.hasResume?.(document) ?? false)
+        : await attachStoredResume(adapter);
   }
 
   for (const f of result.unfilled) {
     const target =
       f.element.closest<HTMLElement>(
-        '.select__control, [data-automation-id^="formField-"], .iCIMS_TableRow',
+        '.select__control, [data-automation-id^="formField-"], .iCIMS_TableRow, .application-question',
       ) ?? f.element;
     target.style.outline = '2px solid #e5484d';
     target.setAttribute(MARK, '');

@@ -63,7 +63,10 @@ describe('relocation vs on-site vs already living there', () => {
     ['Are you already based in New York?', 'logistics.livesInJobCity'],
     ['Are you able to work on-site 3 days a week?', 'logistics.onsiteOk'],
     ['This role is in-office. Are you comfortable with that?', 'logistics.onsiteOk'],
-    ['Can you commute to our Chicago office?', 'logistics.onsiteOk'],
+    // Commuting depends on where you live (seen live on Lever: "within commuting distance
+    // to our Wilmington, DE office?"), so it's answered only when the city is yours.
+    ['Can you commute to our Chicago office?', 'logistics.livesInJobCity'],
+    ['Are you within commuting distance to our Wilmington, DE office?', 'logistics.livesInJobCity'],
   ])('%s', (label, key) => {
     expect(matchLabel(label)).toBe(key);
   });

@@ -39,7 +39,7 @@ interface IcimsField extends ScannedField {
 export const icims: Adapter = {
   name: 'icims',
   multiStep: true,
-  resumeFirst: true,
+  resumeFirst: 'reload',
 
   detect(url) {
     return /(^|\.)icims\.com$/.test(url.hostname);
