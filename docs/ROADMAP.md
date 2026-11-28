@@ -1,6 +1,6 @@
 # Roadmap
 
-Source of truth: the "Job Autofill Extension Roadmap" doc
+Source of truth: the "HireMeHelper Roadmap" doc
 (https://claude.ai/artifact/SXWV3KxirbnpEUKK5dQKbT). This file mirrors it for the repo.
 
 **Goal:** ship v1.0 to the Chrome Web Store by **2027-02-09**. About 8 hours a week.
