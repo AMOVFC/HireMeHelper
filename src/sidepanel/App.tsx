@@ -11,11 +11,13 @@ const SITE_NAMES: Record<string, string> = {
   greenhouse: 'Greenhouse',
   workday: 'Workday',
   ashby: 'Ashby',
+  icims: 'iCIMS',
 };
 
 interface Detected {
   adapter: string;
   step: string | null;
+  multiStep: boolean;
 }
 
 export function App() {
@@ -26,7 +28,7 @@ export function App() {
   const apply = (res: Message | undefined) => {
     setDetected(
       res?.type === 'DETECT_RESULT' && res.adapter
-        ? { adapter: res.adapter, step: res.step }
+        ? { adapter: res.adapter, step: res.step, multiStep: res.multiStep }
         : null,
     );
   };
@@ -57,6 +59,10 @@ export function App() {
       setResult('Something went wrong filling this page. Reload the page and try again.');
       return;
     }
+    if (res.notice) {
+      setResult(res.notice);
+      return;
+    }
     const resume =
       res.resumeAttached === null
         ? ''
@@ -67,10 +73,9 @@ export function App() {
       res.unfilled === 0
         ? ' Every required field has an answer.'
         : ` ${res.unfilled} required field${res.unfilled === 1 ? '' : 's'} need you (outlined in red).`;
-    const next =
-      res.adapter === 'workday'
-        ? ' Review, click Save and Continue, then Fill again on the next step.'
-        : ' Review, then click Submit yourself.';
+    const next = res.multiStep
+      ? ' Review, go to the next step yourself, then Fill again there.'
+      : ' Review, then click Submit yourself.';
     setResult(`Filled ${res.filled} fields.${resume}${gaps}${next}`);
     recheck();
   }
@@ -92,22 +97,16 @@ export function App() {
             ) : null}
             .
           </p>
-          {detected.adapter === 'workday' && (
-            <p className="hint">Workday fills one step at a time.</p>
-          )}
+          {detected.multiStep && <p className="hint">{site} fills one step at a time.</p>}
           <button className="primary" onClick={fill} disabled={busy}>
-            {busy
-              ? 'Filling…'
-              : detected.adapter === 'workday'
-                ? 'Fill this step'
-                : 'Fill this application'}
+            {busy ? 'Filling…' : detected.multiStep ? 'Fill this step' : 'Fill this application'}
           </button>
         </>
       ) : (
         <>
           <p className="hint">
-            Open a job application on Greenhouse, Workday or Ashby. On Workday, start the
-            application (Apply → Apply Manually) and sign in first.
+            Open a job application on Greenhouse, Workday, Ashby or iCIMS. On Workday and iCIMS,
+            start the application and sign in first.
           </p>
           <button onClick={recheck}>Check this page again</button>
         </>

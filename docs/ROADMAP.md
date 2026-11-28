@@ -68,7 +68,8 @@ matter" below).
 - [x] Saved answers also match when one question contains the other
 - [ ] Workday checked on a live form, with saved pages as fixtures
 - [x] Ashby adapter + fixtures from three live forms, checked live (see [docs/adapters/ashby.md](adapters/ashby.md))
-- [ ] iCIMS adapter + fixtures (needs a signed-in session, like Workday)
+- [x] iCIMS adapter (see [docs/adapters/icims.md](adapters/icims.md)); email step checked live
+- [ ] iCIMS Candidate Profile and question pages checked live, with saved pages as fixtures
 - [ ] Lever adapter + fixtures
 
 **Gate:** Greenhouse, Workday, Ashby and iCIMS, each with fixture tests in CI. Lever follows

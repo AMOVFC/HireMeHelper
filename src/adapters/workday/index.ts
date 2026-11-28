@@ -86,6 +86,7 @@ type Plan =
 
 export const workday: Adapter = {
   name: 'workday',
+  multiStep: true,
 
   detect(url) {
     return /(^|\.)myworkday(jobs|site)\.com$/.test(url.hostname);

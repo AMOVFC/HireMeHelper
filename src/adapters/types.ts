@@ -49,4 +49,13 @@ export interface Adapter {
   attachResume(dom: Document, file: File): Promise<boolean>;
   /** For multi-step forms: the step on screen, such as "My Experience". */
   describePage?(dom: Document): string | null;
+  /** The user moves through steps themselves and clicks Fill on each one. */
+  multiStep?: boolean;
+  /**
+   * The resume must be uploaded before anything is typed, because uploading reloads the
+   * page and wipes typed answers (iCIMS). The first Fill uploads it; the next one fills.
+   */
+  resumeFirst?: boolean;
+  /** For resumeFirst adapters: whether this page already holds a resume. */
+  hasResume?(dom: Document): boolean;
 }

@@ -32,6 +32,7 @@ export default defineManifest({
         'https://jobs.ashbyhq.com/*',
         'https://*.myworkdayjobs.com/*',
         'https://*.myworkdaysite.com/*',
+        'https://*.icims.com/*',
       ],
       js: ['src/content/index.ts'],
       run_at: 'document_idle',

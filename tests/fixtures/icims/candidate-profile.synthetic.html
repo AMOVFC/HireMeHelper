@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+  SYNTHETIC. Not captured from a live site: the Candidate Profile sits behind iCIMS's
+  hCaptcha and an account. Built from open-source notes on live iCIMS runs (Oct–Nov 2026):
+  label[for] rows in .iCIMS_TableRow, .iCIMS_Required markers, native selects hidden behind
+  #<id>_icimsDropdown widgets, fieldset radios, PersonProfileFields.* ids, password fields,
+  and the resume input #PortalProfileFields.Resume_File. Replace with a real saved page.
+-->
+<html>
+  <body>
+    <div id="iCIMS_MainColumn">
+      <form id="jobSearch" action="/jobs/search" method="get">
+        <label for="kw">Keywords</label><input id="kw" type="text" />
+      </form>
+      <form id="cpForm" name="cpForm" method="post">
+        <h1 class="iCIMS_Header">Candidate Profile</h1>
+
+        <div class="iCIMS_TableRow">
+          <label for="PortalProfileFields.Resume_File">Resume <span class="iCIMS_Required">*</span></label>
+          <input type="file" id="PortalProfileFields.Resume_File" />
+        </div>
+
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.Login">Email <span class="iCIMS_Required">*</span></label>
+          <input type="email" id="PersonProfileFields.Login" />
+        </div>
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.Password">Password <span class="iCIMS_Required">*</span></label>
+          <input type="password" id="PersonProfileFields.Password" />
+        </div>
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.Password_Confirm">Confirm Password <span class="iCIMS_Required">*</span></label>
+          <input type="password" id="PersonProfileFields.Password_Confirm" />
+        </div>
+
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.FirstName">First Name <span class="iCIMS_Required">*</span></label>
+          <input type="text" id="PersonProfileFields.FirstName" />
+        </div>
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.LastName">Last Name <span class="iCIMS_Required">*</span></label>
+          <input type="text" id="PersonProfileFields.LastName" />
+        </div>
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.AddressStreet1">Address <span class="iCIMS_Required">*</span></label>
+          <input type="text" id="PersonProfileFields.AddressStreet1" />
+        </div>
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.AddressCity">City <span class="iCIMS_Required">*</span></label>
+          <input type="text" id="PersonProfileFields.AddressCity" />
+        </div>
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.AddressState">State <span class="iCIMS_Required">*</span></label>
+          <select id="PersonProfileFields.AddressState" style="display: none">
+            <option value="">— Make a Selection —</option>
+            <option value="NJ">New Jersey</option>
+            <option value="NY">New York</option>
+          </select>
+          <a id="PersonProfileFields.AddressState_icimsDropdown" href="#">
+            <span id="PersonProfileFields.AddressState_fakeSelected_icimsDropdown">— Make a Selection —</span>
+          </a>
+        </div>
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.AddressZip">Zip Code <span class="iCIMS_Required">*</span></label>
+          <input type="text" id="PersonProfileFields.AddressZip" />
+        </div>
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.PhoneNumber">Phone Number <span class="iCIMS_Required">*</span></label>
+          <input type="tel" id="PersonProfileFields.PhoneNumber" />
+        </div>
+
+        <fieldset id="rcf3048">
+          <legend>Are you legally authorized to work in the United States? <span class="iCIMS_Required">*</span></legend>
+          <input type="radio" name="rcf3048" id="rcf3048_1" value="Yes" /><label for="rcf3048_1">Yes</label>
+          <input type="radio" name="rcf3048" id="rcf3048_2" value="No" /><label for="rcf3048_2">No</label>
+        </fieldset>
+        <fieldset id="rcf3049">
+          <legend>Will you now or in the future require sponsorship? <span class="iCIMS_Required">*</span></legend>
+          <input type="radio" name="rcf3049" id="rcf3049_1" value="Yes" /><label for="rcf3049_1">Yes</label>
+          <input type="radio" name="rcf3049" id="rcf3049_2" value="No" /><label for="rcf3049_2">No</label>
+        </fieldset>
+
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.Gender">Gender</label>
+          <select id="PersonProfileFields.Gender">
+            <option value="">— Make a Selection —</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>I do not wish to self-identify</option>
+          </select>
+        </div>
+
+        <fieldset id="privacy">
+          <legend>Privacy acknowledgement <span class="iCIMS_Required">*</span></legend>
+          <input type="checkbox" id="accept_privacy" /><label for="accept_privacy">I accept the privacy policy</label>
+        </fieldset>
+
+        <div class="iCIMS_TableRow">
+          <label for="PersonProfileFields.SMS">Opt in to text messages</label>
+          <input type="checkbox" id="PersonProfileFields.SMS" />
+        </div>
+
+        <input type="submit" id="cp_form_submit_i" value="Next" />
+      </form>
+    </div>
+  </body>
+</html>
