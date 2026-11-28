@@ -22,7 +22,7 @@ Each phase ends with a gate you can demo.
 - [x] Adapter interface, profile types, field-matcher stub
 - [x] Vitest unit tests, Playwright extension-load test
 - [x] GitHub Actions: lint, format, test, build, e2e on PRs; zip on tags
-- [ ] Push to GitHub and see CI go green
+- [x] Push to GitHub and see CI go green
 - [ ] Toolbar icons (16/32/48/128 px) in `public/icons/`, wired into the manifest
 
 **Gate:** CI passes and the extension loads unpacked.
