@@ -10,6 +10,8 @@ export type FieldKind =
   /** Search-and-pick input with chips (Workday "prompt"). */
   | 'prompt'
   | 'radio'
+  /** A pair of Yes/No buttons (Ashby). */
+  | 'yesno'
   | 'checkbox'
   | 'date'
   | 'file';

@@ -16,12 +16,14 @@ export const SYNONYMS: Partial<Record<ProfileKey, string[]>> = {
   'contact.website': ['website', 'portfolio', 'personal site', 'personal website'],
   'education.school': ['school', 'university', 'college'],
   'education.degree': ['degree'],
-  'education.major': ['major', 'discipline', 'field of study'],
+  'education.major': ['major', 'discipline', 'field of study', 'area of study'],
+  'education.gpa': ['gpa', 'current gpa', 'cumulative gpa', 'grade point average'],
 };
 
 /** Longer questions, matched by pattern on the normalized label. Order matters. */
 export const QUESTION_PATTERNS: Array<[RegExp, ProfileKey]> = [
   [/^(state|province|region|state province|state or province|state region)$/, 'contact.state'],
+  // Source questions often list "LinkedIn" as an example, so they're checked first.
   [/how did you (hear|learn|find)/, 'misc.howDidYouHear'],
   [
     /(previously|ever|formerly) (been )?(worked|employed)|former employee/,
@@ -36,10 +38,26 @@ export const QUESTION_PATTERNS: Array<[RegExp, ProfileKey]> = [
     /\b(currently|already)\b.*\b(live|living|reside|residing|based|located)\b|\bdo you live in\b/,
     'logistics.livesInJobCity',
   ],
-  [/on.?site|in.?office|in person|hybrid|commut|days a week in/, 'logistics.onsiteOk'],
+  [/on.?site|in.?office|in.?person|hybrid|commut|days a week in/, 'logistics.onsiteOk'],
   [/hispanic|latin[oax]/, 'eeo.hispanic'],
   [/\brace\b|ethnicity/, 'eeo.race'],
   [/veteran/, 'eeo.veteran'],
   [/disabilit/, 'eeo.disability'],
   [/\bgender\b/, 'eeo.gender'],
+  // Longer phrasings of profile fields, as custom questions word them.
+  [/\blinkedin\b/, 'contact.linkedin'],
+  [/\bgithub\b/, 'contact.github'],
+  [/\bportfolio\b|personal (web)?site/, 'contact.website'],
+  [/\bgpa\b|grade point/, 'education.gpa'],
+  [/(expected )?graduation (year|date)|when (do|will) you graduate/, 'education.gradYear'],
+  [
+    /program type|degree (type|level)|level of (study|education)|highest degree|degree (are you )?(pursuing|seeking)/,
+    'education.degree',
+  ],
+  [
+    /(which|what) (university|college|school)|(university|college|school) (do|did) you (currently )?attend/,
+    'education.school',
+  ],
+  [/\b(your|intended|declared) major\b|^major\b|field of study|area of study/, 'education.major'],
+  [/^preferred (first )?name$/, 'contact.firstName'],
 ];

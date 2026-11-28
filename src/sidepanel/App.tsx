@@ -7,7 +7,11 @@ async function sendToActiveTab(msg: Message): Promise<Message | undefined> {
   return chrome.tabs.sendMessage<Message, Message>(tab.id, msg).catch(() => undefined);
 }
 
-const SITE_NAMES: Record<string, string> = { greenhouse: 'Greenhouse', workday: 'Workday' };
+const SITE_NAMES: Record<string, string> = {
+  greenhouse: 'Greenhouse',
+  workday: 'Workday',
+  ashby: 'Ashby',
+};
 
 interface Detected {
   adapter: string;
@@ -102,8 +106,8 @@ export function App() {
       ) : (
         <>
           <p className="hint">
-            Open a job application on Greenhouse or Workday. On Workday, start the application
-            (Apply → Apply Manually) and sign in first.
+            Open a job application on Greenhouse, Workday or Ashby. On Workday, start the
+            application (Apply → Apply Manually) and sign in first.
           </p>
           <button onClick={recheck}>Check this page again</button>
         </>

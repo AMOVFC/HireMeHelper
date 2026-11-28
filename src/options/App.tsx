@@ -48,7 +48,7 @@ const EEO_CHOICES: Record<keyof Profile['eeo'], [string, string[]]> = {
 const FALLBACK_FIELDS: Array<[ProfileKey, string, string]> = [
   ['education.major', 'Major / discipline', 'Computer Science, Engineering'],
   ['education.degree', 'Degree', "Bachelor's Degree, Bachelor of Science"],
-  ['education.school', 'School', 'New York University'],
+  ['education.school', 'School', 'NYU, New York University (NYU)'],
 ];
 
 export function App() {
@@ -192,7 +192,7 @@ export function App() {
             ['school', 'School'],
             ['degree', 'Degree'],
             ['major', 'Major'],
-            ['gradYear', 'Grad year'],
+            ['gradYear', 'Graduation (2027-05)'],
             ['gpa', 'GPA'],
           ]}
           onChange={(items) => update((p) => void (p.education = items))}

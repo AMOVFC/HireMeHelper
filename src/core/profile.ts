@@ -119,4 +119,6 @@ export type ProfileKey =
   | `eeo.${keyof Profile['eeo']}`
   | 'education.school'
   | 'education.degree'
-  | 'education.major';
+  | 'education.major'
+  | 'education.gpa'
+  | 'education.gradYear';

@@ -15,7 +15,7 @@ import {
   setDate,
   setText,
   type DateParts,
-} from './widgets';
+} from '../widgets';
 
 /**
  * Workday's apply flow is one step per page (My Information, My Experience, Application

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { workday } from '@/adapters/workday';
-import { parseDate } from '@/adapters/workday/widgets';
+import { parseDate } from '@/adapters/widgets';
 import { emptyProfile, type Profile } from '@/core/profile';
 
 /*

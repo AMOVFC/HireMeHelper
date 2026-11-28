@@ -1,7 +1,7 @@
 /**
- * Drivers for Workday's form controls. Behavior follows what open-source Workday fillers
- * verified on live tenants in Oct–Nov 2026 (see docs/adapters/workday.md):
- * plain DOM events from a content script are enough, with a few quirks noted below.
+ * Drivers for form controls shared by adapters. The dropdown, prompt and date helpers
+ * follow Workday's quirks as open-source Workday fillers verified them on live tenants in
+ * Oct–Nov 2026 (see docs/adapters/workday.md); text, radio and checkbox helpers are generic.
  */
 import { bestOption } from '@/core/answers';
 import { setInputValue, waitFor } from '@/core/dom';

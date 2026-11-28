@@ -67,7 +67,7 @@ matter" below).
 - [x] Built-in answer synonyms (Mobile/Cellular, United States/United States of America, degrees)
 - [x] Saved answers also match when one question contains the other
 - [ ] Workday checked on a live form, with saved pages as fixtures
-- [ ] Ashby adapter + fixtures
+- [x] Ashby adapter + fixtures from three live forms, checked live (see [docs/adapters/ashby.md](adapters/ashby.md))
 - [ ] iCIMS adapter + fixtures (needs a signed-in session, like Workday)
 - [ ] Lever adapter + fixtures
 

@@ -13,7 +13,7 @@ export function valueFor(key: ProfileKey, profile: Profile, label = ''): string 
     const city = normalize(profile.contact.city);
     value = city && normalize(label).includes(city) ? 'Yes' : null;
   } else if (group === 'education') {
-    value = profile.education[0]?.[field as 'school' | 'degree' | 'major'];
+    value = profile.education[0]?.[field as 'school' | 'degree' | 'major' | 'gpa' | 'gradYear'];
   } else if (group === 'authorization') {
     value = yesNo(profile.authorization[field as keyof Profile['authorization']]);
   } else if (group === 'logistics') {
