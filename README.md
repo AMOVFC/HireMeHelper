@@ -3,7 +3,7 @@
 A free, open-source Chrome extension that fills job applications in one click.
 **You always click Submit.**
 
-- Fills Greenhouse, Workday, Ashby, iCIMS and Lever forms (see [docs/ROADMAP.md](docs/ROADMAP.md))
+- Fills Greenhouse, Workday, Ashby, iCIMS, Lever and Avature forms (see [docs/ROADMAP.md](docs/ROADMAP.md))
 - Attaches your resume
 - Highlights anything it couldn't answer
 - Private by design: your profile stays in your browser. No server, no account.

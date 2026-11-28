@@ -74,6 +74,8 @@ matter" below).
 - [ ] iCIMS Candidate Profile and question pages checked live, with saved pages as fixtures
 - [x] Lever adapter + fixtures from three live forms, checked live (see [docs/adapters/lever.md](adapters/lever.md))
 
+- [x] Avature adapter (Intuit's Register page, saved by the user; see [docs/adapters/avature.md](adapters/avature.md))
+
 **Gate:** Greenhouse, Workday, Ashby and iCIMS, each with fixture tests in CI. Lever follows
 if time allows.
 

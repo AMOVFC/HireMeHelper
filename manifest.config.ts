@@ -33,6 +33,7 @@ export default defineManifest({
         'https://*.myworkdayjobs.com/*',
         'https://*.myworkdaysite.com/*',
         'https://*.icims.com/*',
+        'https://*.avature.net/*',
       ],
       js: ['src/content/index.ts'],
       run_at: 'document_idle',

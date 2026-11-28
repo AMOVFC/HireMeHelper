@@ -43,6 +43,11 @@ export const SYNONYMS: Partial<Record<ProfileKey, string[]>> = {
 /** Longer questions, matched by pattern on the normalized label. Order matters. */
 export const QUESTION_PATTERNS: Array<[RegExp, ProfileKey]> = [
   [/^(state|province|region|state province|state or province|state region)$/, 'contact.state'],
+  // "Home …" address fields (Avature).
+  [/^home country$/, 'contact.country'],
+  [/^home (state|province|region)/, 'contact.state'],
+  [/^home city$/, 'contact.city'],
+  [/\b(zip|postal) ?code\b/, 'contact.postalCode'],
   // Source questions often list "LinkedIn" as an example, so they're checked first.
   [/how did you (hear|learn|find)/, 'misc.howDidYouHear'],
   [
