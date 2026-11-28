@@ -97,11 +97,25 @@ export async function selectPrompt(
 ): Promise<boolean> {
   const doc = input.ownerDocument;
   const before = promptChips(wrapper).length;
+  // Picked chips use the same promptOption markup as search results (seen on a live NVIDIA
+  // form, where "United States of America (+1)" in Country Phone Code was taken for a result
+  // of "How did you hear"). Only rows in the open list count.
   const results = (): HTMLElement[] | null => {
     const chips = new Set(promptChips(wrapper));
-    const found = [
-      ...doc.querySelectorAll<HTMLElement>('[data-automation-id="promptOption"]'),
-    ].filter((o) => !chips.has((o.textContent ?? '').trim()));
+    const popup = [
+      ...doc.querySelectorAll<HTMLElement>(
+        '[data-automation-id="activeListContainer"] [data-automation-id="promptOption"]',
+      ),
+    ];
+    const rows = popup.length
+      ? popup
+      : [...doc.querySelectorAll<HTMLElement>('[data-automation-id="promptOption"]')].filter(
+          (o) =>
+            !o.closest(
+              '[data-automation-id="selectedItem"], [data-automation-id="selectedItemList"]',
+            ),
+        );
+    const found = rows.filter((o) => !chips.has((o.textContent ?? '').trim()));
     return found.length > 0 ? found : null;
   };
 

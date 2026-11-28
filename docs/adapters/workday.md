@@ -42,8 +42,14 @@ and [shbernal/atsfill `docs/adapters/workday.md`](https://github.com/shbernal/at
 - Dates: year first, then month (re-queried), since setting the year re-renders the section.
 - Resume: `DataTransfer` into `input[data-automation-id=file-upload-input-ref]`.
 
-## Not yet verified on a live Workday form
+## Checked on real pages
 
-The unit tests run against a stand-in built from the notes above. The first real run will
-likely need adjustments. When a field fills wrong, save the step's page
-(Ctrl+S, "Webpage, Single File") and add it under `tests/fixtures/workday/`.
+- **My Information** (NVIDIA, 2026-11-28): the user ran the extension while applying and saved
+  the page. All fields mapped as expected. Two required questions were outlined: "How did you
+  hear about us" and "previously worked for NVIDIA". That exposed a bug: a picked chip in
+  another prompt field (Country Phone Code) uses the same `promptOption` markup as search
+  results, and was taken for a result. The search now only counts rows in the open list.
+  The page, with personal details replaced, is `tests/fixtures/workday/nvidia-my-information.html`.
+- Not yet seen for real: My Experience, Application Questions, Voluntary Disclosures, Self
+  Identify. Their tests still use the stand-in in `tests/unit/workday.test.ts`. When a field
+  fills wrong, save that step's page (Ctrl+S) and add it under `tests/fixtures/workday/`.
