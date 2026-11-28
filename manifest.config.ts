@@ -1,6 +1,13 @@
 import { defineManifest } from '@crxjs/vite-plugin';
 import pkg from './package.json' with { type: 'json' };
 
+const ICONS = {
+  16: 'public/icons/icon-16.png',
+  32: 'public/icons/icon-32.png',
+  48: 'public/icons/icon-48.png',
+  128: 'public/icons/icon-128.png',
+};
+
 // Keep permissions minimal: every entry needs a justification in the
 // Chrome Web Store listing (see docs/PERMISSIONS.md).
 export default defineManifest({
@@ -8,7 +15,8 @@ export default defineManifest({
   name: 'HireMeHelper',
   description: pkg.description,
   version: pkg.version,
-  action: { default_title: 'Open HireMeHelper' },
+  icons: ICONS,
+  action: { default_title: 'Open HireMeHelper', default_icon: ICONS },
   background: { service_worker: 'src/background/index.ts', type: 'module' },
   side_panel: { default_path: 'src/sidepanel/index.html' },
   options_page: 'src/options/index.html',
@@ -26,6 +34,8 @@ export default defineManifest({
       ],
       js: ['src/content/index.ts'],
       run_at: 'document_idle',
+      // Company career sites often embed the Greenhouse form in an iframe.
+      all_frames: true,
     },
   ],
 });

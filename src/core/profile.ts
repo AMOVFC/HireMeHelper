@@ -7,31 +7,56 @@ export interface Profile {
     email: string;
     phone: string;
     city: string;
+    country: string;
     linkedin: string;
     github: string;
     website: string;
   };
-  education: Array<{
-    school: string;
-    degree: string;
-    major: string;
-    gradYear: string;
-    gpa?: string;
-  }>;
-  work: Array<{ company: string; title: string; start: string; end: string; summary?: string }>;
+  education: Education[];
+  work: Work[];
   authorization: {
     authorizedToWork: boolean | null;
     needsSponsorship: boolean | null;
   };
+  /**
+   * Relocation and on-site questions mean different things, so they get separate answers.
+   * Whether you already live in the job's city is worked out per job from contact.city.
+   */
+  logistics: {
+    willingToRelocate: boolean | null;
+    onsiteOk: boolean | null;
+  };
+  /**
+   * Answers to try, in order, when a dropdown doesn't list the main one.
+   * Example: education.major → ["Computer Science", "Engineering"].
+   */
+  fallbacks: Partial<Record<ProfileKey, string[]>>;
   /** EEO answers default to "decline" (roadmap principle). */
   eeo: {
     gender: string;
+    hispanic: string;
     race: string;
     veteran: string;
     disability: string;
   };
-  /** Saved answers to repeated questions, keyed by a normalized question. */
+  /** Saved answers to repeated questions: question text as the user wrote it, then the answer. */
   savedAnswers: Record<string, string>;
+}
+
+export interface Education {
+  school: string;
+  degree: string;
+  major: string;
+  gradYear: string;
+  gpa?: string;
+}
+
+export interface Work {
+  company: string;
+  title: string;
+  start: string;
+  end: string;
+  summary?: string;
 }
 
 export const DECLINE = 'Decline to self-identify';
@@ -45,6 +70,7 @@ export function emptyProfile(): Profile {
       email: '',
       phone: '',
       city: '',
+      country: '',
       linkedin: '',
       github: '',
       website: '',
@@ -52,13 +78,26 @@ export function emptyProfile(): Profile {
     education: [],
     work: [],
     authorization: { authorizedToWork: null, needsSponsorship: null },
-    eeo: { gender: DECLINE, race: DECLINE, veteran: DECLINE, disability: DECLINE },
+    logistics: { willingToRelocate: null, onsiteOk: null },
+    fallbacks: {},
+    eeo: {
+      gender: DECLINE,
+      hispanic: DECLINE,
+      race: DECLINE,
+      veteran: DECLINE,
+      disability: DECLINE,
+    },
     savedAnswers: {},
   };
 }
 
-/** Flat keys the field matcher and adapters map form fields onto. */
+/** Keys the field matcher and adapters map form fields onto. */
 export type ProfileKey =
   | `contact.${keyof Profile['contact']}`
   | `authorization.${keyof Profile['authorization']}`
-  | `eeo.${keyof Profile['eeo']}`;
+  | `logistics.${keyof Profile['logistics']}`
+  | 'logistics.livesInJobCity'
+  | `eeo.${keyof Profile['eeo']}`
+  | 'education.school'
+  | 'education.degree'
+  | 'education.major';

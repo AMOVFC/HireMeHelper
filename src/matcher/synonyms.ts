@@ -1,13 +1,36 @@
 import type { ProfileKey } from '@/core/profile';
 
-/** Label synonyms for the generic field matcher (Phase 4). */
+/** Short labels, matched exactly or as a prefix after normalizing. */
 export const SYNONYMS: Partial<Record<ProfileKey, string[]>> = {
-  'contact.firstName': ['first name', 'given name', 'forename'],
-  'contact.lastName': ['last name', 'surname', 'family name'],
+  'contact.firstName': ['first name', 'given name', 'forename', 'legal first name'],
+  'contact.lastName': ['last name', 'surname', 'family name', 'legal last name'],
   'contact.email': ['email', 'e-mail', 'email address'],
   'contact.phone': ['phone', 'mobile', 'telephone', 'phone number'],
-  'contact.city': ['city', 'location', 'current location'],
+  'contact.city': ['city', 'location', 'current location', 'location city'],
+  'contact.country': ['country', 'country of residence'],
   'contact.linkedin': ['linkedin', 'linkedin profile', 'linkedin url'],
-  'contact.github': ['github', 'github url'],
-  'contact.website': ['website', 'portfolio', 'personal site'],
+  'contact.github': ['github', 'github url', 'github profile'],
+  'contact.website': ['website', 'portfolio', 'personal site', 'personal website'],
+  'education.school': ['school', 'university', 'college'],
+  'education.degree': ['degree'],
+  'education.major': ['major', 'discipline', 'field of study'],
 };
+
+/** Longer questions, matched by pattern on the normalized label. Order matters. */
+export const QUESTION_PATTERNS: Array<[RegExp, ProfileKey]> = [
+  [/sponsor/, 'authorization.needsSponsorship'],
+  [/(legally )?authori[sz]ed to work/, 'authorization.authorizedToWork'],
+  // Relocation, living there already, and on-site work are three different answers.
+  // "Willing to relocate to work on-site" is about relocating, so it's checked first.
+  [/relocat/, 'logistics.willingToRelocate'],
+  [
+    /\b(currently|already)\b.*\b(live|living|reside|residing|based|located)\b|\bdo you live in\b/,
+    'logistics.livesInJobCity',
+  ],
+  [/on.?site|in.?office|in person|hybrid|commut|days a week in/, 'logistics.onsiteOk'],
+  [/hispanic|latin[oax]/, 'eeo.hispanic'],
+  [/\brace\b|ethnicity/, 'eeo.race'],
+  [/veteran/, 'eeo.veteran'],
+  [/disabilit/, 'eeo.disability'],
+  [/\bgender\b/, 'eeo.gender'],
+];

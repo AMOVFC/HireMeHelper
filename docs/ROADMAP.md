@@ -23,21 +23,39 @@ Each phase ends with a gate you can demo.
 - [x] Vitest unit tests, Playwright extension-load test
 - [x] GitHub Actions: lint, format, test, build, e2e on PRs; zip on tags
 - [x] Push to GitHub and see CI go green
-- [ ] Toolbar icons (16/32/48/128 px) in `public/icons/`, wired into the manifest
+- [x] Toolbar icons (16/32/48/128 px) in `public/icons/`, wired into the manifest (`npm run icons`)
 
 **Gate:** CI passes and the extension loads unpacked.
 
 ### 2. Greenhouse MVP (Dec 8 to 21)
 
-- [ ] Profile editor in the options page (contact, education, work, authorization, EEO)
-- [ ] JSON export and import in the options page
-- [ ] Resume PDF stored in IndexedDB
-- [ ] Greenhouse adapter: `scanFields`, `fill`, `attachResume` (via `DataTransfer`)
-- [ ] Real input events for React-style selects (not just `value =`)
-- [ ] EEO answers default to decline; unfilled fields outlined red
-- [ ] Greenhouse fixtures in `tests/fixtures/greenhouse/` with adapter tests
+- [x] Profile editor in the options page (contact, education, work, authorization, EEO)
+- [x] JSON export and import in the options page
+- [x] Resume stored in IndexedDB, served to the content script by the background worker
+- [x] Greenhouse adapter: `scanFields`, `fill`, `attachResume` (via `DataTransfer`)
+- [x] Dropdowns that register on live forms (see "Learned on live forms" below)
+- [x] EEO answers default to decline; unfilled required fields outlined red
+- [x] Fallback answers per field, tried in order when a dropdown lacks the main one
+- [x] Relocation, on-site and "already live there" kept as separate answers
+- [x] Greenhouse fixture in `tests/fixtures/greenhouse/` with adapter tests
+- [x] Content script runs in iframes, for career sites that embed Greenhouse
+- [ ] Try it on the older `boards.greenhouse.io/embed/job_app` form and add a fixture
+- [ ] Cover letter attach (separate file in the profile)
 
 **Gate:** fills the Addepar and PDT forms end to end. Use it on your own applications.
+Checked 2026-11-28 on PDT job 8290904 with a test profile: 16 fields filled, resume
+attached, only the two essay questions left (outlined). Addepar has no open Greenhouse
+jobs right now.
+
+#### Learned on live forms
+
+- Greenhouse's dropdowns open only when a key-up or mouse-up arrives, so synthetic
+  presses send key-down and key-up. Setting `.value` alone never registers.
+- Typing to filter, then Enter on the first match, works. Moving down with ArrowDown is
+  unreliable, so any other option is clicked (mousedown, mouseup, click).
+- Discipline lists vary (some have no "Software Engineering"), hence fallback answers.
+- On-site questions come in several wordings, and "willing to relocate" is not the same
+  answer as "already live there".
 
 ### 3. More tracking systems (Dec 22 to Jan 18)
 

@@ -4,7 +4,8 @@ const PROFILE_KEY = 'profile';
 
 export async function loadProfile(): Promise<Profile> {
   const result = await chrome.storage.local.get(PROFILE_KEY);
-  return (result[PROFILE_KEY] as Profile | undefined) ?? emptyProfile();
+  const stored = result[PROFILE_KEY] as Partial<Profile> | undefined;
+  return stored ? mergeProfile(stored) : emptyProfile();
 }
 
 export async function saveProfile(profile: Profile): Promise<void> {
@@ -18,8 +19,23 @@ export function exportProfile(profile: Profile): string {
 export function importProfile(json: string): Profile {
   const parsed = JSON.parse(json) as Partial<Profile>;
   if (parsed.version !== 1) throw new Error('Unsupported profile version');
-  return { ...emptyProfile(), ...parsed } as Profile;
+  return mergeProfile(parsed);
 }
 
-// The resume PDF goes in IndexedDB (chrome.storage has size limits).
-// Implemented in Phase 2, see docs/ROADMAP.md.
+/** Fills in fields added since the profile was saved, so older exports still load. */
+function mergeProfile(p: Partial<Profile>): Profile {
+  const base = emptyProfile();
+  return {
+    ...base,
+    ...p,
+    version: 1,
+    contact: { ...base.contact, ...p.contact },
+    authorization: { ...base.authorization, ...p.authorization },
+    logistics: { ...base.logistics, ...p.logistics },
+    fallbacks: p.fallbacks ?? {},
+    eeo: { ...base.eeo, ...p.eeo },
+    education: p.education ?? [],
+    work: p.work ?? [],
+    savedAnswers: p.savedAnswers ?? {},
+  };
+}
