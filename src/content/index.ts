@@ -101,5 +101,6 @@ async function fill(adapter: Adapter): Promise<Message> {
     filled: result.filled,
     unfilled: result.unfilled.length,
     resumeAttached,
+    noAnswer: [...new Set(result.noAnswer ?? [])],
   };
 }

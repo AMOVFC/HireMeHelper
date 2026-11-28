@@ -21,5 +21,7 @@ export type Message =
       resumeAttached: boolean | null;
       /** Something the user must do next, shown instead of the usual summary. */
       notice?: string;
+      /** Fields on the page the profile has no answer for. */
+      noAnswer?: string[];
     }
   | { type: 'RESUME'; resume: { name: string; type: string; base64: string } | null };

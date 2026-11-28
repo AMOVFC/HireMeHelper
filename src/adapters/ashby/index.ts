@@ -227,6 +227,7 @@ async function fillForm(
 ): Promise<FillResult> {
   let filled = 0;
   const unfilled: ScannedField[] = [];
+  const noAnswer: string[] = [];
   for (const f of scan(dom)) {
     if (f.kind === 'file') continue;
     if (f.consent) {
@@ -238,9 +239,10 @@ async function fillForm(
       continue;
     }
     const answers = answersFor(f, profile);
+    if (!answers.length && f.key) noAnswer.push(f.label);
     const ok = answers.length > 0 && (await fillOne(f, answers, comboboxTimeoutMs));
     if (ok) filled++;
     else if (f.required) unfilled.push(f);
   }
-  return { filled, unfilled };
+  return { filled, unfilled, noAnswer };
 }

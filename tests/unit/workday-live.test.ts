@@ -117,3 +117,13 @@ describe('workday on a real NVIDIA "My Information" page', () => {
     ]);
   });
 });
+
+describe('reporting profile gaps', () => {
+  it('names the fields the profile has no answer for (seen live: address left empty)', async () => {
+    document.documentElement.innerHTML = html;
+    for (const id of ['address--addressLine1', 'address--postalCode'])
+      (document.getElementById(id) as HTMLInputElement).value = '';
+    const result = await workday.fill(document, profile(), { comboboxTimeoutMs: 50 });
+    expect(result.noAnswer).toEqual(expect.arrayContaining(['Address Line 1', 'Postal Code']));
+  });
+});

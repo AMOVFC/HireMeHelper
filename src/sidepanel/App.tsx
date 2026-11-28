@@ -77,7 +77,10 @@ export function App() {
     const next = res.multiStep
       ? ' Review, go to the next step yourself, then Fill again there.'
       : ' Review, then click Submit yourself.';
-    setResult(`Filled ${res.filled} fields.${resume}${gaps}${next}`);
+    const missing = res.noAnswer?.length
+      ? ` Your profile has no answer for: ${res.noAnswer.join(', ')}. Add them in Edit profile to fill them next time.`
+      : '';
+    setResult(`Filled ${res.filled} fields.${resume}${gaps}${missing}${next}`);
     recheck();
   }
 

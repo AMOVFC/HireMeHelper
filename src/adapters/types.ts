@@ -30,6 +30,8 @@ export interface FillResult {
   filled: number;
   /** Required fields that could not be answered. These get a red outline for the user. */
   unfilled: ScannedField[];
+  /** Labels of fields that map to a profile field the profile leaves empty. */
+  noAnswer?: string[];
 }
 
 export interface FillOptions {

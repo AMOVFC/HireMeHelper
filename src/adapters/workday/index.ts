@@ -375,6 +375,7 @@ async function fillPage(
 
   const attempted = new Set<string>();
   const ok = new Set<string>();
+  const noAnswer: string[] = [];
   const uid = (f: WdField) => `${f.id}#${f.entry ?? ''}`;
 
   // Re-scan after each field: picking a country redraws the address fields, and
@@ -395,6 +396,7 @@ async function fillPage(
       continue;
     }
     const plan = planFor(f, profile);
+    if (!plan && f.key) noAnswer.push(f.label);
     if (plan && (await fillOne(f, plan, comboboxTimeoutMs))) ok.add(uid(f));
   }
 
@@ -407,7 +409,7 @@ async function fillPage(
     if (done) filled++;
     else if (f.required) unfilled.push(f.kind === 'radio' || f.kind === 'date' ? f : { ...f });
   }
-  return { filled, unfilled };
+  return { filled, unfilled, noAnswer };
 }
 
 // ------------------------------------------------------------------- My Experience lists

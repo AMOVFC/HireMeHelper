@@ -24,6 +24,7 @@ export async function fillFields(
 ): Promise<FillResult> {
   let filled = 0;
   const unfilled: ScannedField[] = [];
+  const noAnswer: string[] = [];
 
   for (const field of fields) {
     if (field.kind === 'file') continue;
@@ -36,6 +37,7 @@ export async function fillFields(
     const saved = savedAnswerFor(field.label, profile);
     const candidates = field.key ? candidatesFor(field.key, profile, field.label) : [];
     if (candidates.length === 0 && saved !== null) candidates.push(saved);
+    if (candidates.length === 0 && field.key) noAnswer.push(field.label);
 
     let ok = false;
     if (field.kind === 'combobox') {
@@ -55,7 +57,7 @@ export async function fillFields(
     if (ok) filled++;
     else if (field.required) unfilled.push(field);
   }
-  return { filled, unfilled };
+  return { filled, unfilled, noAnswer };
 }
 
 /** react-select shows the chosen value in a sibling element, not in the input. */
