@@ -59,15 +59,44 @@ jobs right now.
 
 ### 3. More tracking systems (Dec 22 to Jan 18)
 
+Ordered by how often each system appears in the 2027 college job lists (see "Which systems
+matter" below).
+
 - [x] Workday adapter, one step at a time (see [docs/adapters/workday.md](adapters/workday.md))
 - [x] Profile: street address, state, postal code, phone type, how did you hear, worked here before
 - [x] Built-in answer synonyms (Mobile/Cellular, United States/United States of America, degrees)
 - [x] Saved answers also match when one question contains the other
 - [ ] Workday checked on a live form, with saved pages as fixtures
-- [ ] Lever adapter + fixtures
 - [ ] Ashby adapter + fixtures
+- [ ] iCIMS adapter + fixtures (needs a signed-in session, like Workday)
+- [ ] Lever adapter + fixtures
 
-**Gate:** 4 adapters, each with fixture tests in CI.
+**Gate:** Greenhouse, Workday, Ashby and iCIMS, each with fixture tests in CI. Lever follows
+if time allows.
+
+#### Which systems matter
+
+Share of application links in [speedyapply/2027-SWE-College-Jobs](https://github.com/speedyapply/2027-SWE-College-Jobs)
+and [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs),
+counted 2026-11-28. The rest (59–69%) are company career sites and homepages, which the
+generic matcher in Phase 4 covers.
+
+| System          | SWE intern | SWE new grad | AI/ML |
+| --------------- | ---------- | ------------ | ----- |
+| Workday         | 19%        | 15%          | 19%   |
+| Greenhouse      | 7%         | 5%           | 5%    |
+| Ashby           | 5%         | 2%           | 2%    |
+| iCIMS           | 4%         | 4%           | 3%    |
+| Lever           | 2%         | 1%           | 1%    |
+| SmartRecruiters | 1%         | 1%           | 1%    |
+
+#### Where fixtures come from
+
+The same lists link hundreds of live Greenhouse, Ashby and Lever forms that open without
+signing in, so fixtures for those are saved straight from them. Workday and iCIMS need a
+signed-in session, so their fixtures come from pages the user saves while applying.
+The lists have no license: link to them and read them, never copy their contents into
+this repo.
 
 ### 4. Generic matcher and tracker (Jan 19 to Feb 1)
 
@@ -100,3 +129,12 @@ jobs right now.
 
 Out of scope for v1. A batch-review tool (the user approves each batch), never a
 hidden auto-submit bot. See the roadmap doc for the reasoning and pricing.
+
+Notes for its job feed:
+
+- The speedyapply 2027 lists are Markdown on GitHub, updated daily, and safer to read than
+  scraping job boards. They have no license, so ask the maintainers before building on them.
+  SpeedyApply also sells its own autofill extension.
+- [JobSpy](https://github.com/speedyapply/JobSpy) (MIT, Python) scrapes LinkedIn, Indeed,
+  Glassdoor and others through proxies to avoid blocking. That breaks those sites' terms,
+  the risk this roadmap rules out for a paid product, so don't use it.
