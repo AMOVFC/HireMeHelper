@@ -35,11 +35,19 @@ export async function selectDropdown(
   { timeoutMs }: WidgetOptions,
 ): Promise<boolean> {
   const doc = button.ownerDocument;
+  // Some tenants' buttons don't name their list (aria-controls), and the page also holds
+  // listboxes of picked chips (selectedItemList). On a live NVIDIA form the Degree button
+  // read the Field of Study chips as its options. So only a list that opens now counts.
+  const isChipList = (el: Element) => el.getAttribute('data-automation-id') === 'selectedItemList';
+  const before = new Set(doc.querySelectorAll('[role="listbox"]'));
   button.click();
   const options = await waitFor(() => {
     const id = button.getAttribute('aria-controls');
-    const list = id ? doc.getElementById(id) : null;
-    const root = list ?? doc.querySelector('[role="listbox"]');
+    const named = id ? doc.getElementById(id) : null;
+    const opened = [...doc.querySelectorAll('[role="listbox"]')].filter(
+      (l) => !before.has(l) && !isChipList(l),
+    );
+    const root = named ?? opened[opened.length - 1] ?? null;
     const found = root ? [...root.querySelectorAll<HTMLElement>('[role="option"]')] : [];
     return found.length > 0 ? found : null;
   }, timeoutMs);
@@ -186,7 +194,10 @@ export interface DateParts {
   day?: number;
 }
 
-/** Parses "2025-06", "06/2025", "June 2025", "2025" and "Present"-style values. */
+/**
+ * Parses the date formats people write: "2025-06", "2025/06", "06/2025", "6-2025",
+ * "June 2025", "Jun, 2025", "2025". Returns null for blanks and words like "Present".
+ */
 export function parseDate(text: string | undefined): DateParts | null {
   const t = (text ?? '').trim();
   if (!t) return null;
@@ -204,43 +215,93 @@ export function parseDate(text: string | undefined): DateParts | null {
     'nov',
     'dec',
   ];
-  let m = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(t);
-  if (m) return { year: +m[1]!, month: +m[2]!, ...(m[3] ? { day: +m[3] } : {}) };
-  m = /^(\d{1,2})\/(\d{4})$/.exec(t);
-  if (m) return { year: +m[2]!, month: +m[1]! };
-  m = /^([a-z]{3})[a-z]*\.?\s+(\d{4})$/i.exec(t);
+  const ok = (year: number, month?: number, day?: number): DateParts | null =>
+    month !== undefined && (month < 1 || month > 12)
+      ? null
+      : { year, ...(month !== undefined ? { month } : {}), ...(day !== undefined ? { day } : {}) };
+  let m = /^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/.exec(t);
+  if (m) return ok(+m[1]!, +m[2]!, m[3] ? +m[3] : undefined);
+  m = /^(\d{1,2})[-/.](\d{4})$/.exec(t);
+  if (m) return ok(+m[2]!, +m[1]!);
+  m = /^([a-z]{3})[a-z]*\.?,?\s+(\d{4})$/i.exec(t);
   if (m) {
     const month = months.indexOf(m[1]!.toLowerCase()) + 1;
-    if (month > 0) return { year: +m[2]!, month };
+    if (month > 0) return ok(+m[2]!, month);
   }
   m = /^(\d{4})$/.exec(t);
-  if (m) return { year: +m[1]! };
+  if (m) return ok(+m[1]!);
   return null;
+}
+
+/** Types digits one key at a time, with keyCode set (Workday's spinbuttons read keys). */
+function typeDigits(input: HTMLInputElement, digits: string): void {
+  input.focus();
+  for (const ch of digits) {
+    const code = 48 + Number(ch);
+    for (const type of ['keydown', 'keypress', 'keyup']) {
+      const ev = new KeyboardEvent(type, {
+        key: ch,
+        code: `Digit${ch}`,
+        bubbles: true,
+        cancelable: true,
+      });
+      Object.defineProperty(ev, 'keyCode', { get: () => code });
+      Object.defineProperty(ev, 'which', { get: () => code });
+      input.dispatchEvent(ev);
+    }
+  }
+  input.blur();
 }
 
 /**
  * Date sections: Year first, then month and day, each re-queried, because setting the
  * year re-renders the section and wipes a month set before it. Bare numbers ("6", not "06").
+ * Workday states the result in a hidden "current value is 1/2025" note; if it still shows
+ * the placeholder, the digits are typed key by key instead. Returns false when the field
+ * needs a month the date doesn't have, or the value didn't take.
  */
 export async function setDate(wrapper: HTMLElement, date: DateParts): Promise<boolean> {
   const part = (name: string) =>
     wrapper.querySelector<HTMLInputElement>(
       `input[data-automation-id$="dateSection${name}-input"]`,
     );
-  const year = part('Year');
-  if (!year) return false;
-  setText(year, String(date.year));
-  await new Promise((r) => setTimeout(r, 50));
-  if (date.month !== undefined) {
-    const month = part('Month');
-    if (month) setText(month, String(date.month));
+  const pause = () => new Promise((r) => setTimeout(r, 50));
+  if (!part('Year')) return false;
+  if (part('Month') && date.month === undefined) return false;
+  if (part('Day') && date.day === undefined) return false;
+
+  const steps: Array<[string, number | undefined]> = [
+    ['Year', date.year],
+    ['Month', date.month],
+    ['Day', date.day],
+  ];
+  for (const [name, value] of steps) {
+    const input = part(name);
+    if (!input || value === undefined) continue;
+    setText(input, String(value));
+    await pause();
   }
-  if (date.day !== undefined) {
-    await new Promise((r) => setTimeout(r, 50));
-    const day = part('Day');
-    if (day) setText(day, String(date.day));
+
+  const note = () =>
+    [...wrapper.querySelectorAll('[id^="helpText-"]')].find((n) =>
+      /current value is/i.test(n.textContent ?? ''),
+    );
+  const took = () => {
+    const n = note();
+    if (n) return !/\b(MM|DD|YYYY)\b/.test(n.textContent ?? '');
+    return steps.every(
+      ([name, v]) => v === undefined || !part(name) || part(name)!.value.trim() !== '',
+    );
+  };
+  if (took()) return true;
+
+  for (const [name, value] of steps) {
+    const input = part(name);
+    if (!input || value === undefined) continue;
+    typeDigits(input, String(value));
+    await pause();
   }
-  return true;
+  return took();
 }
 
 export function dateHasValue(wrapper: HTMLElement): boolean {

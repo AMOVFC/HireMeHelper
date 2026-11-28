@@ -216,11 +216,12 @@ export function App() {
       <Section title="Education">
         <Rows
           items={profile.education}
-          empty={{ school: '', degree: '', major: '', gradYear: '' }}
+          empty={{ school: '', degree: '', major: '', start: '', gradYear: '' }}
           fields={[
             ['school', 'School'],
             ['degree', 'Degree'],
             ['major', 'Major'],
+            ['start', 'Start (2021)'],
             ['gradYear', 'Graduation (2027-05)'],
             ['gpa', 'GPA'],
           ]}

@@ -67,7 +67,8 @@ matter" below).
 - [x] Built-in answer synonyms (Mobile/Cellular, United States/United States of America, degrees)
 - [x] Saved answers also match when one question contains the other
 - [x] Workday My Information checked on a real NVIDIA page (fixture saved)
-- [ ] Workday My Experience, questions and disclosures checked on real pages
+- [x] Workday My Experience checked on a real NVIDIA page (fixture saved)
+- [ ] Workday questions and disclosures checked on real pages
 - [x] Ashby adapter + fixtures from three live forms, checked live (see [docs/adapters/ashby.md](adapters/ashby.md))
 - [x] iCIMS adapter (see [docs/adapters/icims.md](adapters/icims.md)); email step checked live
 - [ ] iCIMS Candidate Profile and question pages checked live, with saved pages as fixtures

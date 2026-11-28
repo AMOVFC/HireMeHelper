@@ -54,6 +54,13 @@ and [shbernal/atsfill `docs/adapters/workday.md`](https://github.com/shbernal/at
   another prompt field (Country Phone Code) uses the same `promptOption` markup as search
   results, and was taken for a result. The search now only counts rows in the open list.
   The page, with personal details replaced, is `tests/fixtures/workday/nvidia-my-information.html`.
-- Not yet seen for real: My Experience, Application Questions, Voluntary Disclosures, Self
+- **My Experience** (NVIDIA, 2026-11-28, saved by the user): Degree dropdowns failed because
+  their buttons don't name their list (no `aria-controls`) and the code fell back to the first
+  `role=listbox` on the page, which was Field of Study's picked chips. Only a list that opens
+  after the click counts now. A work "From" date stayed empty; dates are now checked against
+  Workday's "current value is …" note and typed digit by digit if a pasted value didn't take.
+  Education "From" years (required here) now come from the profile's education start.
+  The page, with every value blanked, is `tests/fixtures/workday/nvidia-my-experience.html`.
+- Not yet seen for real: Application Questions, Voluntary Disclosures, Self
   Identify. Their tests still use the stand-in in `tests/unit/workday.test.ts`. When a field
   fills wrong, save that step's page (Ctrl+S) and add it under `tests/fixtures/workday/`.

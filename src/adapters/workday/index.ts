@@ -63,7 +63,6 @@ const SKIP_IDS = new Set([
   'phone-sms-opt-in',
   'selfIdentifiedDisabilityData--employeeId',
   'workExperience--location',
-  'education--firstYearAttended',
 ]);
 
 /** Consent and agreement boxes: never ticked for the user, only outlined if required. */
@@ -285,6 +284,8 @@ function planFor(f: WdField, profile: Profile): Plan | null {
         return values(withFallbacks(e.major, profile.fallbacks['education.major']));
       case 'education--gradeAverage':
         return values(e.gpa);
+      case 'education--firstYearAttended':
+        return date(parseDate(e.start));
       case 'education--lastYearAttended':
         return date(parseDate(e.gradYear));
     }
@@ -397,7 +398,19 @@ async function fillPage(
     }
     const plan = planFor(f, profile);
     if (!plan && f.key) noAnswer.push(f.label);
-    if (plan && (await fillOne(f, plan, comboboxTimeoutMs))) ok.add(uid(f));
+    // Work and education fields the matching profile entry leaves empty, e.g. "From (work 3)".
+    else if (!plan && f.entry !== null && f.required) {
+      const kind = f.id.startsWith('education--') ? 'education' : 'work';
+      noAnswer.push(`${f.label} (${kind} ${f.entry + 1})`);
+    }
+    if (plan) {
+      if (await fillOne(f, plan, comboboxTimeoutMs)) ok.add(uid(f));
+      else if (plan.kind === 'date' && f.entry !== null) {
+        // Usually a year where the form wants month and year (MM/YYYY).
+        const kind = f.id.startsWith('education--') ? 'education' : 'work';
+        noAnswer.push(`${f.label} (${kind} ${f.entry + 1}: needs month and year, like 2024-06)`);
+      }
+    }
   }
 
   const final = scan(dom);

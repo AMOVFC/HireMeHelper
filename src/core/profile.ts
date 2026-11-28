@@ -72,6 +72,9 @@ export interface Education {
   school: string;
   degree: string;
   major: string;
+  /** When study started: "2021" or "2021-09". */
+  start?: string;
+  /** Graduation, actual or expected: "2025" or "2025-05". */
   gradYear: string;
   gpa?: string;
 }
