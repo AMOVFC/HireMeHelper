@@ -30,6 +30,7 @@ function mergeProfile(p: Partial<Profile>): Profile {
     ...p,
     version: 1,
     contact: { ...base.contact, ...p.contact },
+    legalName: { ...base.legalName, ...p.legalName },
     authorization: { ...base.authorization, ...p.authorization },
     logistics: { ...base.logistics, ...p.logistics },
     misc: { ...base.misc, ...p.misc },

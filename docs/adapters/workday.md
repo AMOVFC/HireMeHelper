@@ -20,8 +20,12 @@ step: **Fill this step** in the side panel → review → **Save and Continue** 
 | Voluntary Disclosures | Gender, Hispanic/Latino, race/ethnicity, veteran status (default: decline)                                                                                                                                                           |
 | Self Identify         | Name, today's date, disability status (default: decline)                                                                                                                                                                             |
 
+Names: the Legal Name section gets the profile's legal name (every given name and surname);
+"I have a preferred name" is ticked when the user goes by another name, and the preferred
+fields it reveals get that name.
+
 Never touched: terms and consent boxes (outlined if required, the user ticks them),
-SMS/marketing opt-ins, preferred name, phone extension, local-script names.
+SMS/marketing opt-ins, phone extension, local-script names.
 
 ## Widget behavior
 

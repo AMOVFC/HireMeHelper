@@ -2,8 +2,27 @@ import type { ProfileKey } from '@/core/profile';
 
 /** Short labels, matched exactly or as a prefix after normalizing. */
 export const SYNONYMS: Partial<Record<ProfileKey, string[]>> = {
-  'contact.firstName': ['first name', 'given name', 'forename', 'legal first name'],
-  'contact.lastName': ['last name', 'surname', 'family name', 'legal last name'],
+  // Plain "first/last name" gets the name the user goes by; legal wording gets the legal name.
+  'contact.firstName': ['first name', 'preferred first name', 'forename'],
+  'contact.lastName': ['last name', 'preferred last name'],
+  'legalName.first': [
+    'legal first name',
+    'legal given name',
+    'given name',
+    'given names',
+    'first names',
+  ],
+  'legalName.middle': ['middle name', 'middle names', 'legal middle name'],
+  'legalName.last': [
+    'legal last name',
+    'legal surname',
+    'legal family name',
+    'surname',
+    'surnames',
+    'family name',
+    'family names',
+    'last names',
+  ],
   'contact.email': ['email', 'e-mail', 'email address'],
   'contact.phone': ['phone', 'mobile', 'telephone', 'phone number'],
   'contact.city': ['city', 'location', 'current location', 'location city'],
@@ -62,5 +81,9 @@ export const QUESTION_PATTERNS: Array<[RegExp, ProfileKey]> = [
     'education.school',
   ],
   [/\b(your|intended|declared) major\b|^major\b|field of study|area of study/, 'education.major'],
+  // Full names, matched exactly ("Name pronunciation" must not match "name").
+  [/^(full )?legal name$|^legal (full )?name$|^full name \(?as it appears/, 'name.legalFull'],
+  [/^preferred (full name|first (&|and) last name)$/, 'name.preferredFull'],
   [/^preferred (first )?name$/, 'contact.firstName'],
+  [/^(full )?name$|^your (full )?name$/, 'name.preferredFull'],
 ];

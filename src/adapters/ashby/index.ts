@@ -13,8 +13,9 @@ import { parseDate, selectRadio, setText } from '../widgets';
  * 2026-11-28 (Sierra, Etched, Commure); see tests/fixtures/ashby/.
  */
 
-const SYSTEM_FIELDS: Record<string, ProfileKey | 'fullName'> = {
-  _systemfield_name: 'fullName',
+const SYSTEM_FIELDS: Record<string, ProfileKey> = {
+  // Ashby's built-in name is one box for the full name; its label says which name it wants.
+  _systemfield_name: 'name.preferredFull',
   _systemfield_email: 'contact.email',
   _systemfield_phone: 'contact.phone',
   _systemfield_location: 'contact.city',
@@ -30,7 +31,6 @@ const OPT_IN = /sms|text message|opt.?in|newsletter|job alert|talent community|m
 interface AshbyField extends ScannedField {
   entry: HTMLElement;
   path: string;
-  special: 'fullName' | null;
   consent: boolean;
 }
 
@@ -97,8 +97,10 @@ function scan(dom: Document): AshbyField[] {
       label,
       required,
       consent,
-      special: system === 'fullName' ? 'fullName' : null,
-      key: system && system !== 'fullName' ? system : matchLabel(label),
+      key:
+        system === 'name.preferredFull' && matchLabel(label) === 'name.legalFull'
+          ? 'name.legalFull'
+          : (system ?? matchLabel(label)),
     });
   }
   return fields;
@@ -125,10 +127,6 @@ function controlOf(entry: HTMLElement): { kind: FieldKind; element: HTMLElement 
 }
 
 function answersFor(f: AshbyField, profile: Profile): string[] {
-  if (f.special === 'fullName') {
-    const name = `${profile.contact.firstName} ${profile.contact.lastName}`.trim();
-    return name ? [name] : [];
-  }
   const fromProfile = f.key ? candidatesFor(f.key, profile, f.label) : [];
   if (fromProfile.length) return fromProfile;
   const saved = savedAnswerFor(f.label, profile);

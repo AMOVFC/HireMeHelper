@@ -2,7 +2,9 @@
 export interface Profile {
   version: 1;
   contact: {
+    /** Preferred first name: the name the user goes by. */
     firstName: string;
+    /** Preferred last name. */
     lastName: string;
     email: string;
     phone: string;
@@ -17,6 +19,16 @@ export interface Profile {
     linkedin: string;
     github: string;
     website: string;
+  };
+  /**
+   * Legal name, for fields that ask for it (Workday's Legal Name, "Legal first name",
+   * "Surname", signatures). Each part may hold several words: given names "Andre Miguel",
+   * surnames "Oliu Vakil Fernandes Cardoso". Blank parts fall back to the preferred name.
+   */
+  legalName: {
+    first: string;
+    middle: string;
+    last: string;
   };
   education: Education[];
   work: Work[];
@@ -92,6 +104,7 @@ export function emptyProfile(): Profile {
       github: '',
       website: '',
     },
+    legalName: { first: '', middle: '', last: '' },
     education: [],
     work: [],
     authorization: { authorizedToWork: null, needsSponsorship: null },
@@ -112,6 +125,10 @@ export function emptyProfile(): Profile {
 /** Keys the field matcher and adapters map form fields onto. */
 export type ProfileKey =
   | `contact.${keyof Profile['contact']}`
+  | `legalName.${keyof Profile['legalName']}`
+  /** Full names: legal (given, middle, surnames) and preferred (first last). */
+  | 'name.legalFull'
+  | 'name.preferredFull'
   | `authorization.${keyof Profile['authorization']}`
   | `logistics.${keyof Profile['logistics']}`
   | 'logistics.livesInJobCity'

@@ -1,4 +1,4 @@
-import { candidatesFor, savedAnswerFor, withFallbacks } from '@/core/answers';
+import { candidatesFor, hasPreferredName, savedAnswerFor, withFallbacks } from '@/core/answers';
 import { attachFile, waitFor } from '@/core/dom';
 import type { Profile, ProfileKey } from '@/core/profile';
 import { matchLabel } from '@/matcher';
@@ -29,8 +29,12 @@ const FIXED_IDS: Record<string, ProfileKey> = {
   'previousWorker--candidateIsPreviousWorker': 'misc.previouslyWorkedHere',
   candidateIsPreviousWorker: 'misc.previouslyWorkedHere',
   'country--country': 'contact.country',
-  'name--legalName--firstName': 'contact.firstName',
-  'name--legalName--lastName': 'contact.lastName',
+  'name--legalName--firstName': 'legalName.first',
+  'name--legalName--middleName': 'legalName.middle',
+  'name--legalName--lastName': 'legalName.last',
+  'name--preferredName--firstName': 'contact.firstName',
+  'name--preferredName--middleName': 'legalName.middle',
+  'name--preferredName--lastName': 'contact.lastName',
   'address--addressLine1': 'contact.addressLine1',
   'address--city': 'contact.city',
   'address--countryRegion': 'contact.state',
@@ -52,7 +56,6 @@ const EEO_SUFFIXES: Array<[RegExp, ProfileKey]> = [
 
 /** Fields left alone: optional extras, and opt-ins the user decides on. */
 const SKIP_IDS = new Set([
-  'name--preferredCheck',
   'name--legalName--firstNameLocal',
   'name--legalName--lastNameLocal',
   'address--addressLine2',
@@ -289,7 +292,11 @@ function planFor(f: WdField, profile: Profile): Plan | null {
   }
 
   if (f.id === 'selfIdentifiedDisabilityData--name') {
-    return values(`${profile.contact.firstName} ${profile.contact.lastName}`.trim());
+    return values(candidatesFor('name.legalFull', profile));
+  }
+  if (f.id === 'name--preferredCheck') {
+    // Ticking it shows the preferred-name fields, filled on the next pass.
+    return hasPreferredName(profile) ? { kind: 'bool', value: true } : null;
   }
   if (f.id === 'selfIdentifiedDisabilityData--dateSignedOn') {
     const now = new Date();

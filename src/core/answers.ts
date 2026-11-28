@@ -7,7 +7,9 @@ const yesNo = (b: boolean | null) => (b === null ? null : b ? 'Yes' : 'No');
 export function valueFor(key: ProfileKey, profile: Profile, label = ''): string | null {
   const [group, field] = key.split('.') as [string, string];
   let value: string | null | undefined;
-  if (key === 'logistics.livesInJobCity') {
+  if (group === 'legalName' || group === 'name') {
+    value = nameValue(key, profile);
+  } else if (key === 'logistics.livesInJobCity') {
     // "Do you currently live in New York?": yes only when the question names your city.
     // Otherwise leave it for the user rather than guess "No" (NYC vs New York, etc.).
     const city = normalize(profile.contact.city);
@@ -28,6 +30,46 @@ export function valueFor(key: ProfileKey, profile: Profile, label = ''): string 
     value = (profile[group as 'contact' | 'eeo'] as Record<string, string>)[field];
   }
   return value && value.trim() !== '' ? value : null;
+}
+
+/** Legal name parts fall back to the preferred name when left blank. */
+function nameValue(key: ProfileKey, p: Profile): string {
+  const legal = legalNameOf(p);
+  switch (key) {
+    case 'legalName.first':
+      return legal.first;
+    case 'legalName.middle':
+      return legal.middle;
+    case 'legalName.last':
+      return legal.last;
+    case 'name.legalFull':
+      return [legal.first, legal.middle, legal.last].filter(Boolean).join(' ');
+    case 'name.preferredFull':
+      return [p.contact.firstName, p.contact.lastName].filter((s) => s.trim()).join(' ');
+    default:
+      return '';
+  }
+}
+
+export function legalNameOf(p: Profile): { first: string; middle: string; last: string } {
+  const l = p.legalName ?? { first: '', middle: '', last: '' };
+  return {
+    first: l.first.trim() || p.contact.firstName.trim(),
+    middle: l.middle.trim(),
+    last: l.last.trim() || p.contact.lastName.trim(),
+  };
+}
+
+/**
+ * True when the user goes by a name other than their legal one. A middle name alone
+ * doesn't count: "John Paul Smith" going by "John Smith" has no preferred name.
+ */
+export function hasPreferredName(p: Profile): boolean {
+  const legal = legalNameOf(p);
+  const norm = (s: string) => s.trim().toLowerCase();
+  return (
+    norm(legal.first) !== norm(p.contact.firstName) || norm(legal.last) !== norm(p.contact.lastName)
+  );
 }
 
 /**

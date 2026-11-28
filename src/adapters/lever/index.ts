@@ -13,10 +13,10 @@ import { selectRadio, setText } from '../widgets';
  * live forms on 2026-11-28 (BestEgg, CesiumAstro, SimbeRobotics); see tests/fixtures/lever/.
  */
 
-type Special = 'fullName' | 'today' | 'location';
+type Special = 'today' | 'location';
 
 const FIXED_NAMES: Record<string, ProfileKey | Special> = {
-  name: 'fullName',
+  name: 'name.preferredFull',
   email: 'contact.email',
   phone: 'contact.phone',
   location: 'location',
@@ -28,7 +28,8 @@ const FIXED_NAMES: Record<string, ProfileKey | Special> = {
   'eeo[race]': 'eeo.race',
   'eeo[veteran]': 'eeo.veteran',
   'eeo[disability]': 'eeo.disability',
-  'eeo[disabilitySignature]': 'fullName',
+  // A signature on a federal form: the legal name.
+  'eeo[disabilitySignature]': 'name.legalFull',
   'eeo[disabilitySignatureDate]': 'today',
 };
 
@@ -107,8 +108,7 @@ function scan(dom: Document): LeverField[] {
     if (OPT_IN.test(label)) continue;
 
     const fixed = FIXED_NAMES[name];
-    const special =
-      fixed === 'fullName' || fixed === 'today' || fixed === 'location' ? fixed : null;
+    const special = fixed === 'today' || fixed === 'location' ? fixed : null;
     const boxes = form.querySelectorAll(`input[type="checkbox"][name="${quoteAttr(name)}"]`);
     const consent =
       boxes.length === 1 &&
@@ -160,10 +160,6 @@ function hasValue(f: LeverField): boolean {
 }
 
 function answersFor(f: LeverField, profile: Profile): string[] {
-  if (f.special === 'fullName') {
-    const n = `${profile.contact.firstName} ${profile.contact.lastName}`.trim();
-    return n ? [n] : [];
-  }
   if (f.special === 'today') {
     const d = new Date();
     const p = (x: number) => String(x).padStart(2, '0');

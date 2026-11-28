@@ -10,7 +10,7 @@ describe('normalize', () => {
 describe('matchLabel', () => {
   it.each([
     ['First Name', 'contact.firstName'],
-    ['Surname*', 'contact.lastName'],
+    ['Surname*', 'legalName.last'],
     ['Email Address', 'contact.email'],
     ['LinkedIn Profile (optional)', 'contact.linkedin'],
   ])('maps %s', (label, key) => {

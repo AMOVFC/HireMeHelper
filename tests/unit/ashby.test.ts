@@ -72,8 +72,8 @@ describe('ashby adapter', () => {
       ashby.scanFields(document).map((f) => [f.label, [f.kind, f.key]]),
     );
     expect(keys).toMatchObject({
-      'Legal First Name': ['text', 'contact.firstName'],
-      'Legal Last Name': ['text', 'contact.lastName'],
+      'Legal First Name': ['text', 'legalName.first'],
+      'Legal Last Name': ['text', 'legalName.last'],
       Email: ['text', 'contact.email'],
       Phone: ['text', 'contact.phone'],
       Resume: ['file', null],

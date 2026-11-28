@@ -6,8 +6,8 @@ import { exportProfile, importProfile, loadProfile, saveProfile } from '@/core/s
 type Contact = Profile['contact'];
 
 const CONTACT_FIELDS: Array<[keyof Contact, string, string?]> = [
-  ['firstName', 'First name'],
-  ['lastName', 'Last name'],
+  ['firstName', 'Preferred first name'],
+  ['lastName', 'Preferred last name'],
   ['email', 'Email', 'email'],
   ['phone', 'Phone', 'tel'],
   ['phoneType', 'Phone type (Mobile, Home…)'],
@@ -112,6 +112,35 @@ export function App() {
             />
           </Field>
         ))}
+      </Section>
+
+      <Section title="Legal name">
+        <p className="hint">
+          Used where a form asks for your legal name (Workday’s Legal Name, “Legal first name”,
+          “Surname”, signatures). Everywhere else gets your preferred name above. Put every given
+          name and every surname in, spaces and all. Leave blank if your legal name is the same.
+        </p>
+        <Field label="Given names (all)">
+          <input
+            placeholder="e.g. Maria Luisa"
+            value={profile.legalName.first}
+            onChange={(e) => update((p) => void (p.legalName.first = e.target.value))}
+          />
+        </Field>
+        <Field label="Middle names">
+          <input
+            placeholder="Only if forms should get them separately"
+            value={profile.legalName.middle}
+            onChange={(e) => update((p) => void (p.legalName.middle = e.target.value))}
+          />
+        </Field>
+        <Field label="Surnames (all)">
+          <input
+            placeholder="e.g. Garcia Lopez de la Vega"
+            value={profile.legalName.last}
+            onChange={(e) => update((p) => void (p.legalName.last = e.target.value))}
+          />
+        </Field>
       </Section>
 
       <Section title="Resume">
