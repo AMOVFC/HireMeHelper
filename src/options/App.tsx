@@ -1,6 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import { MAX_BACKGROUND } from '@/ai/draft';
 import { DECLINE, emptyProfile, type Profile, type ProfileKey } from '@/core/profile';
 import { deleteResume, loadResume, saveResume } from '@/core/resume';
+import { AiSection } from './AiSection';
+import { Applications } from './Applications';
+import { Field, Section } from './parts';
 import { exportProfile, importProfile, loadProfile, saveProfile } from '@/core/storage';
 
 type Contact = Profile['contact'];
@@ -180,6 +184,18 @@ export function App() {
           value={profile.misc.previouslyWorkedHere}
           onChange={(v) => update((p) => void (p.misc.previouslyWorkedHere = v))}
         />
+        <YesNo
+          label="At least 18 years old"
+          value={profile.misc.over18}
+          onChange={(v) => update((p) => void (p.misc.over18 = v))}
+        />
+        <Field label="When can you start?">
+          <input
+            placeholder="June 1, 2027"
+            value={profile.misc.availableFrom}
+            onChange={(e) => update((p) => void (p.misc.availableFrom = e.target.value))}
+          />
+        </Field>
         <p className="hint">
           Workday searches its own list for “how did you hear”, so a short word like LinkedIn works
           best.
@@ -265,28 +281,35 @@ export function App() {
         />
       </Section>
 
+      <Section title="Background for AI drafts">
+        <p className="hint">
+          Paste your resume text, then add projects and a few stories: what happened, what you did,
+          how it turned out. Drafts may only use facts from here and from your work and education
+          above, so the more you write, the better they get.
+        </p>
+        <textarea
+          aria-label="Background for AI drafts"
+          rows={12}
+          value={profile.background}
+          onChange={(e) => update((p) => void (p.background = e.target.value))}
+        />
+        {profile.background.length > MAX_BACKGROUND && (
+          <p className="warning">
+            Only the first {MAX_BACKGROUND.toLocaleString()} characters are used. You have{' '}
+            {profile.background.length.toLocaleString()}.
+          </p>
+        )}
+      </Section>
+
+      <AiSection />
+
       <Section title="Saved answers">
         <p className="hint">
           Matched by question text. Used for questions the profile can’t answer.
         </p>
-        <Rows
-          items={Object.entries(profile.savedAnswers).map(([question, answer]) => ({
-            question,
-            answer,
-          }))}
-          empty={{ question: '', answer: '' }}
-          fields={[
-            ['question', 'Question'],
-            ['answer', 'Answer'],
-          ]}
-          onChange={(items) =>
-            update(
-              (p) =>
-                void (p.savedAnswers = Object.fromEntries(
-                  items.map((i) => [i.question, i.answer]),
-                )),
-            )
-          }
+        <SavedAnswers
+          value={profile.savedAnswers}
+          onChange={(answers) => update((p) => void (p.savedAnswers = answers))}
         />
       </Section>
 
@@ -308,6 +331,8 @@ export function App() {
           );
         })}
       </Section>
+
+      <Applications />
 
       <footer className="actions">
         <button className="primary" onClick={save}>
@@ -339,24 +364,6 @@ export function App() {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section>
-      <h2>{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
-
 function YesNo(props: {
   label: string;
   value: boolean | null;
@@ -374,6 +381,53 @@ function YesNo(props: {
         <option value="no">No</option>
       </select>
     </Field>
+  );
+}
+
+/**
+ * The rows are kept here, not rebuilt from the profile: there, answers are keyed by question,
+ * so a question half-typed to the same text as another would replace that one's answer.
+ */
+function SavedAnswers(props: {
+  value: Record<string, string>;
+  onChange: (value: Record<string, string>) => void;
+}) {
+  const toRows = (v: Record<string, string>) =>
+    Object.entries(v).map(([question, answer]) => ({ question, answer }));
+  const toRecord = (rows: Array<{ question: string; answer: string }>) => {
+    const out: Record<string, string> = {};
+    for (const r of rows) if (r.question.trim()) out[r.question] ??= r.answer;
+    return out;
+  };
+  const [rows, setRows] = useState(() => toRows(props.value));
+  const [sent, setSent] = useState(props.value);
+  // Import and Clear replace the profile from outside.
+  if (JSON.stringify(props.value) !== JSON.stringify(sent)) {
+    setSent(props.value);
+    setRows(toRows(props.value));
+  }
+  const questions = rows.map((r) => r.question.trim()).filter(Boolean);
+  const repeated = questions.find((q, i) => questions.indexOf(q) !== i);
+  return (
+    <>
+      <Rows
+        items={rows}
+        empty={{ question: '', answer: '' }}
+        fields={[
+          ['question', 'Question'],
+          ['answer', 'Answer'],
+        ]}
+        onChange={(items) => {
+          const next = toRecord(items);
+          setRows(items);
+          setSent(next);
+          props.onChange(next);
+        }}
+      />
+      {repeated && (
+        <p className="warning">“{repeated}” is listed twice. Only the first answer is saved.</p>
+      )}
+    </>
   );
 }
 

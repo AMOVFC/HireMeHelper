@@ -108,3 +108,33 @@ describe('greenhouse adapter on the PDT fixture', () => {
     expect(byId('first_name').value).toBe('Augusta');
   });
 });
+
+describe('a page that rebuilds its form while it is being filled', () => {
+  const rebuild = () => {
+    document.documentElement.innerHTML = fixture;
+  };
+
+  it('fills the wiped fields again', async () => {
+    setTimeout(rebuild, 20);
+    const result = await greenhouse.fill(document, profile(), {
+      comboboxTimeoutMs: 10,
+      settleMs: 40,
+    });
+    expect(byId('first_name').value).toBe('Ada');
+    expect(result.unfilled.every((f) => f.element.isConnected)).toBe(true);
+  });
+
+  it('does not count answers the page keeps throwing away', async () => {
+    const timer = setInterval(rebuild, 5);
+    const kept = await greenhouse
+      .fill(document, profile(), { comboboxTimeoutMs: 10, settleMs: 40 })
+      .finally(() => clearInterval(timer));
+    rebuild();
+    const steady = await greenhouse.fill(document, profile(), {
+      comboboxTimeoutMs: 10,
+      settleMs: 40,
+    });
+    expect(kept.filled).toBeLessThan(steady.filled);
+    expect(kept.unfilled.map((f) => f.label)).toContain('First Name');
+  });
+});

@@ -59,7 +59,7 @@ function wireSourceSearch({ inContainer }: { inContainer: boolean }) {
 function profile(): Profile {
   const p = emptyProfile();
   p.contact = { ...p.contact, firstName: 'Ada', lastName: 'Lovelace', country: 'United States' };
-  p.misc = { howDidYouHear: 'LinkedIn', previouslyWorkedHere: false };
+  p.misc = { ...p.misc, howDidYouHear: 'LinkedIn', previouslyWorkedHere: false };
   return p;
 }
 
@@ -109,7 +109,7 @@ describe('workday on a real NVIDIA "My Information" page', () => {
 
   it('outlines both questions when the profile has no answer for them', async () => {
     const p = profile();
-    p.misc = { howDidYouHear: '', previouslyWorkedHere: null };
+    p.misc = { ...p.misc, howDidYouHear: '', previouslyWorkedHere: null };
     const result = await workday.fill(document, p, { comboboxTimeoutMs: 100 });
     expect(result.unfilled.map((f) => f.label)).toEqual([
       'How Did You Hear About Us?',

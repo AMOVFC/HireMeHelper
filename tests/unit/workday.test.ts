@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { workday } from '@/adapters/workday';
-import { parseDate } from '@/adapters/widgets';
+import { parseDate } from '@/core/dates';
 import { emptyProfile, type Profile } from '@/core/profile';
 
 /*
@@ -222,7 +222,7 @@ function profile(): Profile {
     postalCode: '10001',
     country: 'United States',
   };
-  p.misc = { howDidYouHear: 'LinkedIn', previouslyWorkedHere: false };
+  p.misc = { ...p.misc, howDidYouHear: 'LinkedIn', previouslyWorkedHere: false };
   p.work = [
     { company: 'Vodafone', title: 'Intern', start: '2025-06', end: '2025-08' },
     { company: 'NYU', title: 'Research Assistant', start: '09/2025', end: 'Present' },

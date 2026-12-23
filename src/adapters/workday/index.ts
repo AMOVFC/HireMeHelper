@@ -1,12 +1,12 @@
 import { candidatesFor, hasPreferredName, savedAnswerFor, withFallbacks } from '@/core/answers';
 import { attachFile, waitFor } from '@/core/dom';
 import type { Profile, ProfileKey } from '@/core/profile';
+import { parseDate, type DateParts } from '@/core/dates';
 import { matchLabel } from '@/matcher';
 import type { Adapter, FieldKind, FillOptions, FillResult, ScannedField } from '../types';
 import {
   dateHasValue,
   dropdownHasValue,
-  parseDate,
   promptChips,
   selectDropdown,
   selectPrompt,
@@ -14,7 +14,6 @@ import {
   setCheckbox,
   setDate,
   setText,
-  type DateParts,
 } from '../widgets';
 
 /**
@@ -184,6 +183,7 @@ function scan(dom: Document): WdField[] {
       label,
       required,
       key: keyFor(id, label),
+      noDraft: entry !== null,
     });
   }
   return fields;

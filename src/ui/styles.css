@@ -26,7 +26,8 @@ button.primary {
   color: #fff;
 }
 input,
-select {
+select,
+textarea {
   font: inherit;
   padding: 6px 8px;
   border-radius: 6px;
@@ -90,9 +91,73 @@ select {
   color: var(--muted);
 }
 
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.warning {
+  color: #e5484d;
+  font-size: 0.9em;
+}
+code {
+  overflow-wrap: anywhere;
+}
+
 /* Side panel */
+.draft {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.draft h3 {
+  font-size: 1em;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.draft p {
+  margin: 6px 0;
+}
+.draft input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0;
+}
+.draft .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .panel .result {
   padding: 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
+}
+
+.fields label {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+.fields span {
+  overflow-wrap: anywhere;
+}
+.table {
+  overflow-x: auto;
+  margin-bottom: 10px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--line);
 }

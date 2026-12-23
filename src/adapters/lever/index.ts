@@ -1,5 +1,5 @@
 import { bestOption, candidatesFor, savedAnswerFor } from '@/core/answers';
-import { attachFile, setInputValue, waitFor } from '@/core/dom';
+import { attachFile, labelFor, setInputValue, waitFor } from '@/core/dom';
 import type { Profile, ProfileKey } from '@/core/profile';
 import { matchLabel } from '@/matcher';
 import type { Adapter, FieldKind, FillOptions, FillResult, ScannedField } from '../types';
@@ -48,7 +48,7 @@ export const lever: Adapter = {
   resumeFirst: 'inline',
 
   detect(url) {
-    return url.hostname === 'jobs.lever.co';
+    return /^jobs\.(eu\.)?lever\.co$/.test(url.hostname);
   },
 
   scanFields(dom) {
@@ -104,7 +104,9 @@ function scan(dom: Document): LeverField[] {
       (labelEl?.querySelector('.text') ?? labelEl)?.textContent
         ?.replace(/✱|\*/g, '')
         .replace(/\s+/g, ' ')
-        .trim() ?? '';
+        .trim() ??
+      // "Additional information" sits outside the question blocks with a plain <label for>.
+      (kind === 'textarea' ? labelFor(el) : '');
     if (OPT_IN.test(label)) continue;
 
     const fixed = FIXED_NAMES[name];
@@ -215,9 +217,11 @@ async function fillLocation(input: HTMLInputElement, answers: string[], timeoutM
     const texts = results.map((r) => r.textContent ?? '');
     let i = -1;
     for (const a of answers) if ((i = bestOption(a, texts)) >= 0) break;
-    const pick = results[i >= 0 ? i : 0]!;
+    // No match: the typed city stays, rather than picking some other place.
     for (const type of ['mousedown', 'mouseup', 'click']) {
-      pick.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }));
+      results[i]?.dispatchEvent(
+        new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }),
+      );
     }
   }
   input.blur();

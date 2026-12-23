@@ -21,6 +21,8 @@ export default defineManifest({
   side_panel: { default_path: 'src/sidepanel/index.html' },
   options_page: 'src/options/index.html',
   permissions: ['storage', 'sidePanel', 'activeTab', 'scripting'],
+  // Asked for only when the user turns on AI drafting with their own Ollama.
+  optional_host_permissions: ['http://127.0.0.1:11434/*'],
   content_scripts: [
     {
       // Supported ATS hosts get the content script automatically.
@@ -28,7 +30,10 @@ export default defineManifest({
       matches: [
         'https://boards.greenhouse.io/*',
         'https://job-boards.greenhouse.io/*',
+        'https://boards.eu.greenhouse.io/*',
+        'https://job-boards.eu.greenhouse.io/*',
         'https://jobs.lever.co/*',
+        'https://jobs.eu.lever.co/*',
         'https://jobs.ashbyhq.com/*',
         'https://*.myworkdayjobs.com/*',
         'https://*.myworkdaysite.com/*',

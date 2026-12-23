@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { candidatesFor, savedAnswerFor, valueFor } from '@/core/answers';
+import { bestOption, candidatesFor, savedAnswerFor, valueFor } from '@/core/answers';
 import { emptyProfile } from '@/core/profile';
 import { matchLabel } from '@/matcher';
 
@@ -84,5 +84,60 @@ describe('relocation vs on-site vs already living there', () => {
     p.logistics = { willingToRelocate: false, onsiteOk: true };
     expect(valueFor('logistics.willingToRelocate', p)).toBe('No');
     expect(valueFor('logistics.onsiteOk', p)).toBe('Yes');
+  });
+});
+
+describe('answers that must not flip', () => {
+  it('does not stretch a saved answer over a question that changes its meaning', () => {
+    const p = emptyProfile();
+    p.savedAnswers = { 'Are you able to work in the US?': 'Yes' };
+    expect(savedAnswerFor('Are you able to work in the US? (required)', p)).toBe('Yes');
+    expect(savedAnswerFor('Are you able to work in the US without sponsorship?', p)).toBeNull();
+  });
+
+  it.each([
+    ['Asian', ['Black', 'Caucasian', 'East Asian'], 2],
+    ['Male', ['Cisgender Female', 'Cisgender Male'], 1],
+    ['White', ['', 'Caucasian / White (not Hispanic)'], 1],
+    ['I am not a protected veteran', ['Protected veteran', 'I am a veteran'], -1],
+    ['BS Computer Science', ['Science', 'Computer Science'], 1],
+    ['No, I do not have a disability', ['Yes', 'No'], 1],
+  ])('%s', (wanted, options, index) => {
+    expect(bestOption(wanted, options)).toBe(index);
+  });
+
+  it('answers "without sponsorship" from both authorization answers', () => {
+    const p = emptyProfile();
+    const answer = () => valueFor('authorization.withoutSponsorship', p);
+    p.authorization = { authorizedToWork: true, needsSponsorship: false };
+    expect(answer()).toBe('Yes');
+    p.authorization.needsSponsorship = true;
+    expect(answer()).toBe('No');
+    p.authorization.needsSponsorship = null;
+    expect(answer()).toBeNull();
+  });
+});
+
+describe('two options that both say yes', () => {
+  it('leaves the choice to the user', () => {
+    const options = ['Yes - I live within commuting distance', 'Yes - I would relocate', 'No'];
+    expect(bestOption('Yes', options)).toBe(-1);
+    expect(bestOption('No', options)).toBe(2);
+    expect(bestOption('Yes', ['Yes, I am authorized', 'No'])).toBe(0);
+  });
+});
+
+describe('graduation dates', () => {
+  it('does not match a term on the year alone', () => {
+    const terms = ['December 2026/January 2027', 'Fall 2027'];
+    expect(bestOption('2027', terms)).toBe(-1);
+    expect(bestOption('2027', terms.slice(0, 1))).toBe(-1);
+    expect(bestOption('2027', ['2026', '2027 or 2028'])).toBe(1);
+  });
+
+  it('knows May is the spring term', () => {
+    const p = emptyProfile();
+    p.education = [{ school: '', degree: '', major: '', start: '', gradYear: '2027-05', gpa: '' }];
+    expect(candidatesFor('education.gradYear', p)).toEqual(['May 2027', 'Spring 2027', '2027']);
   });
 });
