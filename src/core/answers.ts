@@ -1,3 +1,4 @@
+import { parseDate } from './dates';
 import { DECLINE, type Profile, type ProfileKey } from './profile';
 import { normalize } from '@/matcher';
 
@@ -9,27 +10,63 @@ export function valueFor(key: ProfileKey, profile: Profile, label = ''): string 
   let value: string | null | undefined;
   if (group === 'legalName' || group === 'name') {
     value = nameValue(key, profile);
+  } else if (key === 'authorization.withoutSponsorship') {
+    const { authorizedToWork, needsSponsorship } = profile.authorization;
+    if (authorizedToWork === false || needsSponsorship === true) value = 'No';
+    else value = authorizedToWork && needsSponsorship === false ? 'Yes' : null;
   } else if (key === 'logistics.livesInJobCity') {
     // "Do you currently live in New York?": yes only when the question names your city.
     // Otherwise leave it for the user rather than guess "No" (NYC vs New York, etc.).
     const city = normalize(profile.contact.city);
-    value = city && normalize(label).includes(city) ? 'Yes' : null;
-  } else if (key === 'work.currentCompany') {
-    value = profile.work.find((w) => !w.end.trim() || /present|current|now/i.test(w.end))?.company;
+    value = city && ` ${normalize(label)} `.includes(` ${city} `) ? 'Yes' : null;
+  } else if (group === 'work') {
+    const current = profile.work.find((w) => !w.end.trim() || /present|current|now/i.test(w.end));
+    const job = current ?? (field.startsWith('latest') ? profile.work[0] : undefined);
+    value = field.endsWith('Title') ? job?.title : job?.company;
   } else if (group === 'education') {
-    value = profile.education[0]?.[field as 'school' | 'degree' | 'major' | 'gpa' | 'gradYear'];
+    value = educationValue(field, profile, label);
   } else if (group === 'authorization') {
     value = yesNo(profile.authorization[field as keyof Profile['authorization']]);
   } else if (group === 'logistics') {
     value = yesNo(profile.logistics[field as keyof Profile['logistics']]);
-  } else if (key === 'misc.previouslyWorkedHere') {
-    value = yesNo(profile.misc.previouslyWorkedHere);
-  } else if (key === 'misc.howDidYouHear') {
-    value = profile.misc.howDidYouHear;
+  } else if (group === 'misc') {
+    const answer = profile.misc[field as keyof Profile['misc']];
+    value = typeof answer === 'string' ? answer : yesNo(answer);
   } else {
     value = (profile[group as 'contact' | 'eeo'] as Record<string, string>)[field];
   }
   return value && value.trim() !== '' ? value : null;
+}
+
+const MONTHS =
+  'January February March April May June July August September October November December'.split(
+    ' ',
+  );
+
+function educationValue(field: string, profile: Profile, label: string): string | null | undefined {
+  const e = profile.education[0];
+  if (!e) return null;
+  const start = parseDate(e.start);
+  const end = parseDate(e.gradYear);
+  const month = (d: typeof end) => (d?.month ? MONTHS[d.month - 1] : null);
+  switch (field) {
+    case 'startYear':
+      return start && String(start.year);
+    case 'startMonth':
+      return month(start);
+    case 'endYear':
+      return end && String(end.year);
+    case 'endMonth':
+      return month(end);
+    case 'gradYear':
+      if (!end) return e.gradYear;
+      // "Graduation year" wants 2027; "Graduation date" reads better as May 2027.
+      return /year/i.test(label) && !/month|date/i.test(label)
+        ? String(end.year)
+        : [month(end), end.year].filter(Boolean).join(' ');
+    default:
+      return e[field as 'school' | 'degree' | 'major' | 'gpa'];
+  }
 }
 
 /** Legal name parts fall back to the preferred name when left blank. */
@@ -93,7 +130,20 @@ const ANSWER_SYNONYMS: Record<string, string[]> = {
  */
 export function candidatesFor(key: ProfileKey, profile: Profile, label = ''): string[] {
   const main = valueFor(key, profile, label);
-  return withFallbacks(main, profile.fallbacks[key]);
+  const more = [...(profile.fallbacks[key] ?? [])];
+  // Dropdowns may list "May 2027", "Spring 2027" or just "2027".
+  if (key === 'education.gradYear') {
+    const end = parseDate(profile.education[0]?.gradYear ?? '');
+    if (end?.month) more.push(...seasonsOf(end.month).map((s) => `${s} ${end.year}`));
+    if (end) more.push(String(end.year));
+  }
+  return withFallbacks(main, more);
+}
+
+/** What colleges call the term that ends in this month. */
+function seasonsOf(month: number): string[] {
+  if (month === 12) return ['Winter', 'Fall'];
+  return month <= 5 ? ['Spring'] : month <= 8 ? ['Summer'] : ['Fall'];
 }
 
 /** The main answer, then the given fallbacks, then built-in synonyms, without duplicates. */
@@ -109,6 +159,9 @@ export function withFallbacks(main: string | null | undefined, fallbacks: string
   });
 }
 
+/** Words that change a question's answer when only one of the two wordings has them. */
+const TWISTS = [/\b(not|never|dont|without)\b/, /sponsor/, /\b(outside|other than|except)\b/];
+
 /**
  * Looks up a saved answer for this question. An exact match (ignoring case and
  * punctuation) wins; otherwise a saved question that contains the label, or is contained
@@ -123,7 +176,11 @@ export function savedAnswerFor(label: string, profile: Profile): string | null {
   const loose = entries.find(([q]) => {
     const n = normalize(q);
     const shorter = Math.min(n.length, wanted.length);
-    return shorter >= 15 && (wanted.includes(n) || n.includes(wanted));
+    return (
+      shorter >= 15 &&
+      (wanted.includes(n) || n.includes(wanted)) &&
+      TWISTS.every((t) => t.test(n) === t.test(wanted))
+    );
   });
   return loose?.[1] ?? null;
 }
@@ -139,11 +196,44 @@ export function bestOption(wanted: string, options: string[]): number {
   if (wanted === DECLINE) return options.findIndex((o) => DECLINE_PATTERN.test(o));
   const w = normalize(wanted);
   const norm = options.map(normalize);
+  if (!w) return -1;
   const exact = norm.indexOf(w);
   if (exact >= 0) return exact;
-  const starts = norm.findIndex((o) => o.startsWith(`${w} `));
-  if (starts >= 0) return starts;
+  const starts = norm.flatMap((o, i) => (o.startsWith(`${w} `) ? [i] : []));
+  // "Yes, I live nearby" and "Yes, I would relocate" say different things: only the user
+  // knows which "Yes" is meant.
+  if ((w === 'yes' || w === 'no') && starts.length > 1) return -1;
+  if (starts[0] !== undefined) return starts[0];
   // Short answers like "Yes" or "No" must not match "Not ..." by substring.
   if (w.length <= 3) return -1;
-  return norm.findIndex((o) => o.includes(w) || w.includes(o));
+  if (/^\d{4}$/.test(w)) {
+    // A year alone can't choose between "Fall 2027" and "Spring 2027".
+    const same = norm.flatMap((o, i) => (containsPhrase(o, w) ? [i] : []));
+    return same.length === 1 && !PART_OF_YEAR.test(norm[same[0]!]!) ? same[0]! : -1;
+  }
+  const longer = norm.findIndex((o) => containsPhrase(o, w));
+  if (longer >= 0) return longer;
+  // The option is part of the answer ("Computer Science" in "BS Computer Science"): the
+  // longest one says the most.
+  let best = -1;
+  norm.forEach((o, i) => {
+    if (containsPhrase(w, o) && o.length > (norm[best]?.length ?? 0)) best = i;
+  });
+  return best;
+}
+
+const PART_OF_YEAR =
+  /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|spring|summer|fall|autumn|winter)|before|after|earlier|later/;
+
+const NEGATION = /\b(not|no|non|never|dont|without)\b/;
+
+/**
+ * Whether `text` contains `phrase` as whole words with the same meaning: "Caucasian" doesn't
+ * contain "Asian", and "not a protected veteran" doesn't contain "protected veteran".
+ */
+function containsPhrase(text: string, phrase: string): boolean {
+  if (!phrase) return false;
+  const words = (s: string) => ` ${s.replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim()} `;
+  const at = words(text).indexOf(words(phrase));
+  return at >= 0 && !NEGATION.test(words(text).slice(0, at + 1));
 }

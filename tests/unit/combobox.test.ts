@@ -105,3 +105,24 @@ describe('selectComboboxOption', () => {
     expect(s.chosen()).toBeNull();
   });
 });
+
+describe('a dropdown the page swaps out when touched', () => {
+  it('follows the new copy', async () => {
+    document.body.innerHTML = '<div id="box"><input id="d" role="combobox"></div>';
+    const old = document.getElementById('d') as HTMLInputElement;
+    let picked = '';
+    old.addEventListener('focus', () => {
+      document.getElementById('box')!.innerHTML = '<input id="d" role="combobox"><ul></ul>';
+      document.getElementById('d')!.addEventListener('keyup', () => {
+        if (picked || document.querySelector('li')) return;
+        document.querySelector('ul')!.innerHTML = '<li id="react-select-d-option-0">BS</li>';
+        document.querySelector('li')!.addEventListener('click', (e) => {
+          picked = 'BS';
+          (e.target as HTMLElement).remove();
+        });
+      });
+    });
+    const ok = await selectComboboxOption(old, 'BS', { typeToSearch: true, timeoutMs: 300 });
+    expect([ok, picked]).toEqual([true, 'BS']);
+  });
+});

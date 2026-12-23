@@ -1,9 +1,10 @@
 import { bestOption, candidatesFor, savedAnswerFor, withFallbacks } from '@/core/answers';
 import { setInputValue, waitFor } from '@/core/dom';
 import type { Profile } from '@/core/profile';
+import { parseDate } from '@/core/dates';
 import { matchLabel, normalize } from '@/matcher';
 import type { Adapter, FieldKind, FillOptions, FillResult, ScannedField } from '../types';
-import { parseDate, selectRadio, setText } from '../widgets';
+import { selectRadio, setText } from '../widgets';
 
 /**
  * Avature (<company>.avature.net), e.g. Intuit's "Register" page. Server-rendered: each
@@ -97,6 +98,7 @@ function scan(dom: Document): AvatureField[] {
         control.element.getAttribute('aria-required') === 'true',
       userOnly: isPassword || isConsent,
       key: entry === null ? matchLabel(label) : null,
+      noDraft: entry !== null,
     });
   }
   return fields;

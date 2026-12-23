@@ -14,7 +14,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": ["chrome", "node", "vite/client"],
+    "types": ["chrome", "node", "vite/client", "@crxjs/vite-plugin/client"],
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src", "tests", "*.config.ts", "manifest.config.ts"]

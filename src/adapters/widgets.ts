@@ -4,6 +4,7 @@
  * Oct–Nov 2026 (see docs/adapters/workday.md); text, radio and checkbox helpers are generic.
  */
 import { bestOption } from '@/core/answers';
+import type { DateParts } from '@/core/dates';
 import { setInputValue, waitFor } from '@/core/dom';
 
 export interface WidgetOptions {
@@ -176,8 +177,9 @@ export function selectRadio(wrapper: HTMLElement, candidates: string[]): boolean
 }
 
 function radioLabel(radio: HTMLInputElement): string {
-  const doc = radio.ownerDocument;
-  const label = radio.id ? doc.querySelector(`label[for="${radio.id}"]`) : null;
+  // A shadow root's labels aren't in the document.
+  const root = radio.getRootNode() as Document | ShadowRoot;
+  const label = radio.id ? root.querySelector(`label[for="${radio.id}"]`) : null;
   const text = label?.textContent ?? radio.closest('label')?.textContent ?? '';
   if (text.trim()) return text;
   // Workday's Yes/No radios carry "true"/"false" values.
@@ -186,51 +188,6 @@ function radioLabel(radio: HTMLInputElement): string {
 
 export function setCheckbox(box: HTMLInputElement, checked: boolean): void {
   if (box.checked !== checked) box.click();
-}
-
-export interface DateParts {
-  year: number;
-  month?: number;
-  day?: number;
-}
-
-/**
- * Parses the date formats people write: "2025-06", "2025/06", "06/2025", "6-2025",
- * "June 2025", "Jun, 2025", "2025". Returns null for blanks and words like "Present".
- */
-export function parseDate(text: string | undefined): DateParts | null {
-  const t = (text ?? '').trim();
-  if (!t) return null;
-  const months = [
-    'jan',
-    'feb',
-    'mar',
-    'apr',
-    'may',
-    'jun',
-    'jul',
-    'aug',
-    'sep',
-    'oct',
-    'nov',
-    'dec',
-  ];
-  const ok = (year: number, month?: number, day?: number): DateParts | null =>
-    month !== undefined && (month < 1 || month > 12)
-      ? null
-      : { year, ...(month !== undefined ? { month } : {}), ...(day !== undefined ? { day } : {}) };
-  let m = /^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/.exec(t);
-  if (m) return ok(+m[1]!, +m[2]!, m[3] ? +m[3] : undefined);
-  m = /^(\d{1,2})[-/.](\d{4})$/.exec(t);
-  if (m) return ok(+m[2]!, +m[1]!);
-  m = /^([a-z]{3})[a-z]*\.?,?\s+(\d{4})$/i.exec(t);
-  if (m) {
-    const month = months.indexOf(m[1]!.toLowerCase()) + 1;
-    if (month > 0) return ok(+m[2]!, month);
-  }
-  m = /^(\d{4})$/.exec(t);
-  if (m) return ok(+m[1]!);
-  return null;
 }
 
 /** Types digits one key at a time, with keyCode set (Workday's spinbuttons read keys). */

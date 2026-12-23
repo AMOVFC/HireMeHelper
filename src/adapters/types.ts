@@ -24,6 +24,10 @@ export interface ScannedField {
   /** Profile key this field maps to, or null (then saved answers are tried by label). */
   key: ProfileKey | null;
   required: boolean;
+  /** Consents and passwords: never answered for the user, only outlined when required. */
+  userOnly?: boolean;
+  /** Answered from the profile's work or education entries, so never drafted by AI. */
+  noDraft?: boolean;
 }
 
 export interface FillResult {
@@ -37,6 +41,8 @@ export interface FillResult {
 export interface FillOptions {
   /** How long to wait for a dropdown's options to appear. */
   comboboxTimeoutMs?: number;
+  /** Pause before checking that the answers are still there. */
+  settleMs?: number;
 }
 
 /**

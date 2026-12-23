@@ -43,6 +43,26 @@ export interface ComboboxOptions {
 export async function selectComboboxOption(
   input: HTMLInputElement,
   wanted: string,
+  options: ComboboxOptions,
+): Promise<boolean> {
+  // Some forms swap a dropdown for a new copy when it is first touched (William Blair's
+  // Degree, 2026-12-23), so a copy that has left the page is followed to its replacement.
+  for (let tries = 0; ; tries++) {
+    const current = liveCopy(input);
+    if (await tryOption(current, wanted, options)) return true;
+    if (current.isConnected || tries === 2) return false;
+  }
+}
+
+/** The element itself, or the one that took its place (same id) if the page replaced it. */
+export function liveCopy<T extends HTMLElement>(el: T): T {
+  if (el.isConnected || !el.id) return el;
+  return (el.ownerDocument.getElementById(el.id) as T | null) ?? el;
+}
+
+async function tryOption(
+  input: HTMLInputElement,
+  wanted: string,
   { typeToSearch, timeoutMs }: ComboboxOptions,
 ): Promise<boolean> {
   const doc = input.ownerDocument;
@@ -60,9 +80,9 @@ export async function selectComboboxOption(
 
   const options = await waitFor(() => {
     const found = [...doc.querySelectorAll<HTMLElement>(optionSelector)];
-    return found.length > 0 ? found : null;
+    return found.length > 0 || !input.isConnected ? found : null;
   }, timeoutMs);
-  if (!options) {
+  if (!options?.length) {
     if (typeToSearch) setInputValue(input, '');
     return false;
   }

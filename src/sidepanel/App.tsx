@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Message } from '@/core/messages';
-
-async function sendToActiveTab(msg: Message): Promise<Message | undefined> {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return undefined;
-  return chrome.tabs.sendMessage<Message, Message>(tab.id, msg).catch(() => undefined);
-}
+import { localDate } from '@/applications/log';
+import { Drafts } from './Drafts';
+import { Fields } from './Fields';
+import { injectIntoActiveTab, sendToActiveTab } from './tab';
 
 const SITE_NAMES: Record<string, string> = {
   greenhouse: 'Greenhouse',
@@ -14,43 +12,72 @@ const SITE_NAMES: Record<string, string> = {
   icims: 'iCIMS',
   lever: 'Lever',
   avature: 'Avature',
+  generic: 'This site',
 };
 
 interface Detected {
   adapter: string;
   step: string | null;
   multiStep: boolean;
+  submitted: string | null;
 }
 
 export function App() {
   const [detected, setDetected] = useState<Detected | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Goes up whenever the page may have changed, so the question list reloads. */
+  const [pageVersion, setPageVersion] = useState(0);
 
-  const apply = (res: Message | undefined) => {
+  const apply = useCallback((res: Message | undefined) => {
     setDetected(
       res?.type === 'DETECT_RESULT' && res.adapter
-        ? { adapter: res.adapter, step: res.step, multiStep: res.multiStep }
+        ? {
+            adapter: res.adapter,
+            step: res.step,
+            multiStep: res.multiStep,
+            submitted: res.submitted,
+          }
         : null,
     );
-  };
-  const recheck = () => void sendToActiveTab({ type: 'DETECT' }).then(apply);
+    setPageVersion((v) => v + 1);
+  }, []);
+  /** Looks at the page, putting the filler in first where the user has allowed it. */
+  const look = useCallback(async () => {
+    let res = await sendToActiveTab({ type: 'DETECT' });
+    if (!res && (await injectIntoActiveTab())) res = await sendToActiveTab({ type: 'DETECT' });
+    apply(res);
+  }, [apply]);
+  const recheck = () => void look();
 
   // Re-detect whenever the active tab changes or reloads (an external system, so an effect).
   useEffect(() => {
-    const detect = () =>
-      void sendToActiveTab({ type: 'DETECT' }).then((res) => {
-        apply(res);
-        setResult(null);
-      });
-    detect();
-    chrome.tabs.onActivated.addListener(detect);
-    chrome.tabs.onUpdated.addListener(detect);
-    return () => {
-      chrome.tabs.onActivated.removeListener(detect);
-      chrome.tabs.onUpdated.removeListener(detect);
+    const detect = () => void look();
+    const onActivated = () => {
+      setResult(null);
+      detect();
     };
-  }, []);
+    // Every tab in the browser reports here, many times per load. Only the one in front
+    // matters, and only a new page makes the last Fill's summary out of date.
+    const onUpdated = (_tabId: number, change: { status?: string }, tab: chrome.tabs.Tab) => {
+      if (!tab.active || !change.status) return;
+      if (change.status === 'loading') setResult(null);
+      detect();
+    };
+    detect();
+    const onMessage = (msg: Message) => {
+      // Just put in by a click on the toolbar icon.
+      if (msg.type === 'PAGE_READY') void sendToActiveTab({ type: 'DETECT' }).then(apply);
+    };
+    chrome.runtime.onMessage.addListener(onMessage);
+    chrome.tabs.onActivated.addListener(onActivated);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+    return () => {
+      chrome.runtime.onMessage.removeListener(onMessage);
+      chrome.tabs.onActivated.removeListener(onActivated);
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+    };
+  }, [apply, look]);
 
   async function fill() {
     setBusy(true);
@@ -74,7 +101,7 @@ export function App() {
     const gaps =
       res.unfilled === 0
         ? ' Every required field has an answer.'
-        : ` ${res.unfilled} required field${res.unfilled === 1 ? '' : 's'} need you (outlined in red).`;
+        : ` ${res.unfilled} required field${res.unfilled === 1 ? '' : 's'} need${res.unfilled === 1 ? 's' : ''} you (outlined in red).`;
     const next = res.multiStep
       ? ' Review, go to the next step yourself, then Fill again there.'
       : ' Review, then click Submit yourself.';
@@ -93,7 +120,13 @@ export function App() {
       {detected ? (
         <>
           <p>
-            <strong>{site}</strong> application found
+            {detected.adapter === 'generic' ? (
+              'Found a form to fill'
+            ) : (
+              <>
+                <strong>{site}</strong> application found
+              </>
+            )}
             {detected.step ? (
               <>
                 {' '}
@@ -102,6 +135,12 @@ export function App() {
             ) : null}
             .
           </p>
+          {detected.submitted && (
+            <p className="warning">You already applied here on {localDate(detected.submitted)}.</p>
+          )}
+          {detected.adapter === 'generic' && (
+            <p className="hint">This site isn’t one we know, so check the answers closely.</p>
+          )}
           {detected.multiStep && <p className="hint">{site} fills one step at a time.</p>}
           <button className="primary" onClick={fill} disabled={busy}>
             {busy ? 'Filling…' : detected.multiStep ? 'Fill this step' : 'Fill this application'}
@@ -110,15 +149,27 @@ export function App() {
       ) : (
         <>
           <p className="hint">
-            Open a job application on Greenhouse, Workday, Ashby, iCIMS, Lever or Avature. On
-            Workday and iCIMS, start the application and sign in first.
+            Open a job application. Greenhouse, Workday, Ashby, iCIMS, Lever and Avature work on
+            their own. On any other site, click the HireMeHelper icon in Chrome’s toolbar while the
+            form is open. On Workday and iCIMS, start the application and sign in first.
           </p>
           <button onClick={recheck}>Check this page again</button>
         </>
       )}
       {result && <p className="result">{result}</p>}
+      {detected?.adapter === 'generic' && <Fields pageVersion={pageVersion} />}
+      <Drafts pageVersion={pageVersion} />
       <p>
-        <button onClick={() => chrome.runtime.openOptionsPage()}>Edit profile</button>
+        <button onClick={() => chrome.runtime.openOptionsPage()}>Edit profile</button>{' '}
+        <button
+          onClick={() =>
+            void chrome.tabs.create({
+              url: chrome.runtime.getURL('src/options/index.html#applications'),
+            })
+          }
+        >
+          Applications
+        </button>
       </p>
     </main>
   );

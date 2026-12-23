@@ -1,9 +1,10 @@
 import { candidatesFor, savedAnswerFor, bestOption } from '@/core/answers';
 import { attachFile, setInputValue, waitFor } from '@/core/dom';
 import type { Profile, ProfileKey } from '@/core/profile';
+import { parseDate } from '@/core/dates';
 import { matchLabel } from '@/matcher';
 import type { Adapter, FieldKind, FillOptions, FillResult, ScannedField } from '../types';
-import { parseDate, selectRadio, setText } from '../widgets';
+import { selectRadio, setText } from '../widgets';
 
 /**
  * Ashby (jobs.ashbyhq.com/<company>/<job id>/application). One page, rendered by React.
@@ -231,7 +232,7 @@ async function fillForm(
   for (const f of scan(dom)) {
     if (f.kind === 'file') continue;
     if (f.consent) {
-      if (f.required) unfilled.push(f);
+      if (f.required && !hasValue(f)) unfilled.push(f);
       continue;
     }
     if (hasValue(f)) {

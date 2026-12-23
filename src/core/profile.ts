@@ -50,6 +50,10 @@ export interface Profile {
     howDidYouHear: string;
     /** "Have you previously worked for <company>?" */
     previouslyWorkedHere: boolean | null;
+    /** "Are you at least 18 years old?" */
+    over18: boolean | null;
+    /** "When can you start?", as the user would write it: "June 1, 2027". */
+    availableFrom: string;
   };
   /**
    * Answers to try, in order, when a dropdown doesn't list the main one.
@@ -64,6 +68,8 @@ export interface Profile {
     veteran: string;
     disability: string;
   };
+  /** Resume text, projects and stories in the user's words: what AI drafts are based on. */
+  background: string;
   /** Saved answers to repeated questions: question text as the user wrote it, then the answer. */
   savedAnswers: Record<string, string>;
 }
@@ -112,7 +118,7 @@ export function emptyProfile(): Profile {
     work: [],
     authorization: { authorizedToWork: null, needsSponsorship: null },
     logistics: { willingToRelocate: null, onsiteOk: null },
-    misc: { howDidYouHear: '', previouslyWorkedHere: null },
+    misc: { howDidYouHear: '', previouslyWorkedHere: null, over18: null, availableFrom: '' },
     fallbacks: {},
     eeo: {
       gender: DECLINE,
@@ -121,6 +127,7 @@ export function emptyProfile(): Profile {
       veteran: DECLINE,
       disability: DECLINE,
     },
+    background: '',
     savedAnswers: {},
   };
 }
@@ -135,6 +142,8 @@ export type ProfileKey =
   | `authorization.${keyof Profile['authorization']}`
   | `logistics.${keyof Profile['logistics']}`
   | 'logistics.livesInJobCity'
+  /** "Can you work here without sponsorship?": the opposite question to needsSponsorship. */
+  | 'authorization.withoutSponsorship'
   | `misc.${keyof Profile['misc']}`
   | `eeo.${keyof Profile['eeo']}`
   | 'education.school'
@@ -142,5 +151,14 @@ export type ProfileKey =
   | 'education.major'
   | 'education.gpa'
   | 'education.gradYear'
+  /** Parts of the education dates, for forms that ask for them one by one. */
+  | 'education.startYear'
+  | 'education.startMonth'
+  | 'education.endYear'
+  | 'education.endMonth'
   /** The company of the profile's current job (no end date, or "Present"). */
-  | 'work.currentCompany';
+  | 'work.currentCompany'
+  | 'work.currentTitle'
+  /** "Current or most recent": the current job, or else the first one listed. */
+  | 'work.latestCompany'
+  | 'work.latestTitle';

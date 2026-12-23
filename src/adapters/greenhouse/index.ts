@@ -1,7 +1,8 @@
 import { attachFile, isRequired, labelFor } from '@/core/dom';
 import type { ProfileKey } from '@/core/profile';
 import { matchLabel } from '@/matcher';
-import { fillFields } from '../fill';
+import { fillFields, isEmpty } from '../fill';
+import { fillUntilItStays } from '../settle';
 import type { Adapter, FieldKind, ScannedField } from '../types';
 
 /** Greenhouse's fixed field ids. Custom questions are `question_<n>` and matched by label. */
@@ -15,12 +16,18 @@ const FIXED_IDS: Record<string, ProfileKey> = {
   'school--0': 'education.school',
   'degree--0': 'education.degree',
   'discipline--0': 'education.major',
+  'start-year--0': 'education.startYear',
+  'start-month--0': 'education.startMonth',
+  'end-year--0': 'education.endYear',
+  'end-month--0': 'education.endMonth',
   gender: 'eeo.gender',
   hispanic_ethnicity: 'eeo.hispanic',
   race: 'eeo.race',
   veteran_status: 'eeo.veteran',
   disability_status: 'eeo.disability',
 };
+
+const CONSENT = /terms|agree|consent|acknowledge|certify|attest|i confirm|privacy (policy|notice)/i;
 
 const CONTROLS = 'input[id]:not([type="hidden"]), textarea[id]';
 
@@ -41,11 +48,30 @@ export const greenhouse: Adapter = {
       const key = FIXED_IDS[el.id] ?? matchLabel(label);
       fields.push({ element: el, kind, label, key, required: isRequired(el) });
     }
+    // Checkbox and radio questions: a fieldset with a legend.
+    for (const set of dom.querySelectorAll<HTMLElement>('fieldset')) {
+      const boxes = set.querySelectorAll('input[type="checkbox"], input[type="radio"]');
+      if (boxes.length === 0) continue;
+      const label = (set.querySelector('legend')?.textContent ?? '').replace(/\*\s*$/, '').trim();
+      fields.push({
+        element: set,
+        kind: 'radio',
+        label,
+        key: matchLabel(label),
+        required: isRequired(set) || !!set.querySelector('input[required]'),
+        userOnly: boxes.length === 1 && CONSENT.test(set.textContent ?? ''),
+      });
+    }
     return fields;
   },
 
   fill(dom, profile, options) {
-    return fillFields(this.scanFields(dom), profile, options);
+    return fillUntilItStays(
+      () => this.scanFields(dom),
+      (fields) => fillFields(fields, profile, options),
+      isEmpty,
+      options?.settleMs,
+    );
   },
 
   async attachResume(dom, file) {

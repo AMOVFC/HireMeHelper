@@ -39,8 +39,9 @@ Each phase ends with a gate you can demo.
 - [x] Relocation, on-site and "already live there" kept as separate answers
 - [x] Greenhouse fixture in `tests/fixtures/greenhouse/` with adapter tests
 - [x] Content script runs in iframes, for career sites that embed Greenhouse
-- [ ] Try it on the older `boards.greenhouse.io/embed/job_app` form and add a fixture
-- [ ] Cover letter attach (separate file in the profile)
+- [x] Older `boards.greenhouse.io/embed/job_app` form: Greenhouse has retired it. Those links now
+      open the `job-boards.greenhouse.io` form (seen on Stripe and Figma, 2026-12-23)
+- [x] Cover letter attach (drafted with AI and attached as a PDF, see Phase 5)
 
 **Gate:** fills the Addepar and PDT forms end to end. Use it on your own applications.
 Checked 2026-11-28 on PDT job 8290904 with a test profile: 16 fields filled, resume
@@ -105,27 +106,62 @@ this repo.
 
 ### 4. Generic matcher and tracker (Jan 19 to Feb 1)
 
-- [ ] Fuzzy label matching over label, name and placeholder
-- [ ] Per-site corrections remembered locally
-- [ ] On-demand injection on unsupported sites (`activeTab` + `scripting`)
-- [ ] Local application tracker (job, date, site) logged on Submit, CSV export
+- [x] Fuzzy label matching over label, name and placeholder
+- [x] Per-site corrections remembered locally
+- [x] On-demand injection on unsupported sites (`activeTab` + `scripting`)
+- [x] Local application tracker (job, date, site) logged on Submit, CSV export
 
 **Gate:** fills at least 70% of fields on 10 random company career pages.
 
+Measured 2026-12-23 with a made-up applicant, on job links from the speedyapply lists, with
+everything but page loads blocked so nothing was sent:
+
+| Sample                                               | Forms | Answered      |
+| ---------------------------------------------------- | ----- | ------------- |
+| Career sites it had never seen, first try            | 38    | 510/747 = 68% |
+| The same sites, after fixing what that run showed    | 38    | 521/747 = 70% |
+| Other jobs, mostly on sites used while tuning, final | 31    | 425/658 = 65% |
+
+So the gate is **borderline, not clearly passed**. In the second and third rows, 96% or more of
+the questions that map to a profile answer were filled. What's left is mostly essays, salary and
+company-specific questions. Fields are counted without file uploads and consent boxes.
+
+About a third of the links opened no form: bot checks (SmartRecruiters, SeatGeek), sign-in or
+extra steps (Oracle, Dell, ADP), closed jobs, or pages the test couldn't click through.
+
+#### Learned on live career pages
+
+- Most "company career pages" in the lists embed a Greenhouse form, so its adapter does the work.
+- Some pages rebuild the form while it is being filled, and wipe it. Filling now checks that the
+  answers are still there, and counts only those.
+- Some dropdowns replace themselves when touched, some have options without a role, and one
+  picks the nearest option to whatever is typed. Lists are now read before typing.
+
 ### 5. AI answers, optional (Feb 2 to 8)
 
-- [ ] Bring-your-own API key, stored locally
-- [ ] Draft essay answers from profile + job description into the field for editing
-- [ ] Never submits on its own
+Built early, 2026-12-22, with a model on the user's own computer instead of an API key.
+
+- [x] Ollama connection, turned on in the options page (optional permission)
+- [x] Draft essay answers from background + job description, edited in the side panel
+- [x] Cover letters, inserted in a text box or attached as a PDF
+- [x] Word and character limits read from the form; one automatic retry when over
+- [x] Drafts with `[ADD: …]` gaps can't be inserted
+- [x] Never submits on its own
+- [ ] Cover letter upload confirmed on a real Greenhouse application
+- [ ] Workday, iCIMS and Avature question pages checked live
+- [ ] Read the background text from the resume file instead of pasting it
 
 **Gate:** drafted answers stay under each question's word limit.
 
 ### 6. v1.0 launch (Feb 9)
 
-- [ ] README with a 20-second GIF, install steps and a supported-sites table
-- [ ] Privacy policy page (no data leaves the device)
-- [ ] Chrome Web Store listing: screenshots, minimal permissions, justification for each
-- [ ] CONTRIBUTING guide plus adapter template
+- [x] README with a 20-second GIF, install steps and a supported-sites table
+- [x] Privacy policy written ([PRIVACY.md](../PRIVACY.md))
+- [ ] Read the privacy policy and merge it, so the store listing can link to it
+- [x] Chrome Web Store listing text, screenshots and permission justifications
+      ([STORE_LISTING.md](STORE_LISTING.md))
+- [ ] Chrome Web Store developer account, upload and review
+- [x] CONTRIBUTING guide plus adapter template
 - [ ] Project page on andrecardoso.me
 - [ ] Posts on Show HN, r/cscareerquestions, r/csMajors
 - [ ] Add to resume with real numbers: installs, stars, supported sites
